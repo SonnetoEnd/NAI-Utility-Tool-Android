@@ -1,318 +1,150 @@
-<img width="1344" height="768" alt="Title" src="https://github.com/user-attachments/assets/ada996fb-730e-400a-826a-c614b0bd6087" />
+# NAI Utility Tool Android
 
-Language: English | [简体中文](README-CN.md)
+[下载最新 APK](https://github.com/SonnetoEnd/NAI-Utility-Tool-Android/releases/latest) · [版本记录](https://github.com/SonnetoEnd/NAI-Utility-Tool-Android/releases) · [Windows 上游](https://github.com/Aeka0/NAI-Utility-Tool) · [GPL-3.0](LICENSE)
 
-# NAI Utility Tool
+基于 [Aeka0 与贡献者的 NAI Utility Tool 1.3.2](https://github.com/Aeka0/NAI-Utility-Tool/tree/Release132) 移植的非官方 NovelAI 安卓客户端。使用 Kotlin、Jetpack Compose 和 Material 3 实现。Android 版本独立编号，当前为 **v0.8.3**，适用于 **Android 9 及以上的 arm64-v8a 设备**。
 
-NAI Utility Tool is a Windows desktop client for NovelAI image workflows. It is built with .NET 9, WinUI 3, Windows App SDK, Win2D, SkiaSharp, and ONNX Runtime. It is not intended to replace the official NovelAI website; instead, it brings day-to-day local workflows into one tool: generation, image-to-image editing, mask editing, prompt management, reference-image workflows, batch automation, post-processing, upscaling, metadata inspection, and local reverse tagging.
+<p align="center">
+  <img src="docs/screenshots/home.png" width="31%" alt="生成和历史记录">
+  <img src="docs/screenshots/style-custom.png" width="31%" alt="指定画师与独立权重">
+  <img src="docs/screenshots/automation.png" width="31%" alt="自动化生成">
+</p>
 
-The current project version is `1.3.2`. The project is still evolving quickly, and this document follows the current `main` branch source layout.
+- **生成** 支持正负提示词、角色和精确参考图、双牌库随机风格、独立画师权重、自动化任务与后台运行。
+- **图库** 支持日期与收藏筛选、多选、全选和反选。全屏右上角的删除键会直接删除当前图库图片，批量删除需要确认。
+- **检视和超分** 可导入 NovelAI 元数据，使用 CPU 或 GPU 离线反推，或用内置模型放大图片。反推模型需另行下载或指定本地目录。
 
-<img width="1455" height="940" alt="Preview" src="https://github.com/user-attachments/assets/88c9a0d3-5fcb-464f-80bf-98075fc9f3f6" />
+## 安装
 
-## Features
+在 [Releases](https://github.com/SonnetoEnd/NAI-Utility-Tool-Android/releases/latest) 下载以 `.apk` 结尾的文件。可用同名 `.sha256` 文件核对下载内容。联网生成需要自己的 NovelAI API 密钥和可用额度。普通生成和本地推理无需 Root。
 
-### Image Generation
+发布证书 SHA-256 为 `98a8143af7e3e534fdd4883359a08f9b7c158a8a178747a7a3f812b10f24e0a2`。自行编译时使用的其他签名可能无法覆盖安装，卸载前请备份图库和模型。
 
-- Supports NovelAI Diffusion 4.5, 4, and 3 model families.
-- Supports common samplers and schedulers, with incompatible options filtered according to the selected model.
-- Supports separate positive, negative, and style prompt inputs.
-- Supports NAI v4+ character prompts, character negative prompts, and character positions: up to 22 characters for V5 and 6 for V4/V4.5.
-- Main, style, and character prompt boxes support custom heights through a bottom-right corner shown on hover. Drag to resize or double-click to restore automatic height. Main and style heights are saved automatically; character heights follow the remembered-character setting. Restore all default prompt heights with one click under Settings > Usage.
-- Supports seed management, Variety+, quality tags, UC presets, CFG Scale, CFG Rescale, steps, and other advanced parameters.
-- Supports post-generation preview, save, copy, delete, routing to other workspaces, and generation history management.
-- Favorite saved output images using the star in gallery/history thumbnails or the history/preview context menu. Stars follow the system accent color; favorites are retained across restarts.
-- The gallery provides a date picker, image-size slider, and Favorites only filter. Unfavoriting an image keeps it in the current filtered view until you reload favorites by toggling the filter, changing the date, or returning to the gallery.
-- Enhance supports upscale amounts, five magnitude levels, individual strength/noise settings, and V5 Max; its confirmation button shows the Anlas cost for the current settings.
-- Includes continuous generation and duplicate-request protection.
+## 使用
 
-### Image-to-Image and Mask Editing
+1. 点击右上角「接入 API」，填写 NovelAI API 密钥并验证。支持多个账号。验证和刷新只读取账户信息。点击「生成图片」或确认开始自动生成后，应用会发送提示词、已启用的角色及适用的参考图，可能消耗 Anlas 和 V5 额度。
+2. 点击顶部余额，查看总点数、V5 总额度、预计可生成张数。点「额度管理」查看账号详情、恢复时间或开启额度保护。V5 采用桌面版的估算，每 100% 约 1,730 张。Anlas 的 ∞ 表示预计本次基础参数和附加项不扣点，仍需满足 V5 额度等服务端限制。实际用量以 NovelAI 为准。
+3. 选择模型，分别输入正负提示词。V5 支持 22 个角色，V4 和 V4.5 支持 6 个。点角色可设置提示词、位置及启用状态。精确参考最多 16 张，点缩略图调整类型和强度。V5 可设服装偏好，V4.5 可设保真度。模型不支持的参考项会暂停。
+4. 点「预设」选择 11 种固定尺寸，也可点数字输入宽高，按 64 像素取整，范围 64–2048。种子为 0 时每次随机。点左下角滑杆按钮或「高级参数」修改步数、质量词、采样器、调度器、CFG 等。
+5. 点生成图进入全屏，双指缩放。下方的历史缩略图可横向滑动、按日期筛选。可复用含实际种子的参数、将图片导出至指定位置或删除记录。
 
-- Supports masked inpainting and denoise-based image-to-image modes.
-- Inpainting requests use nearest-neighbor sampling to reduce the original mask to a 1/8-width, 1/8-height grid (rounded down, minimum one pixel), map alpha > 155 to opaque white and all other pixels to opaque black, then enlarge it back to the exact canvas dimensions with nearest-neighbor sampling before lossless WebP encoding; the source image, generation dimensions, and local mask exports keep their original size.
-- Includes a Win2D canvas with brush, eraser, rectangle mask, undo, redo, zoom, and pan tools.
-- Supports mask preview, invert, expand, shrink, clear, fill transparent area, crop canvas, and image alignment.
-- Can restore parameters from image metadata and send them back to the image-to-image workspace.
-- Supports canvas and mask export.
+## 工具 → 检视
 
-### Prompt Workflow
+- 从「工具 → 检视 → 选择图片」打开手机里的图片，或在图库、历史记录、生成预览中打开「图片操作 → 检视」。图片在本机处理。仅导入参数或运行标签反推时不需要 NovelAI 账号，也不会发起生成请求。
+- 支持读取 PNG 的 tEXt、iTXt、zTXt 文本和 NovelAI 透明通道中的 stealth_pngcomp、stealth_pnginfo 内容。其他图片会尝试读取 EXIF 用户注释。建议使用未被聊天软件重新压缩的原图。文件上限 128 MB，透明通道检查上限 2400 万像素，单条文本解压上限 2 MiB。
+- 「生成参数 → 导入参数」可分别选择正面提示词、负面提示词、角色与位置、模型、尺寸、种子及高级参数。已有角色可选追加。元数据包含实际提示词时可切换查看和导入。未识别的模型和不支持的采样器不会直接写入草稿，尺寸会按安卓端可用范围调整。不会恢复未随图片提供的外部参考素材，也不会删除当前参考图。导入后请检查草稿再生成。
+- 无有效 NovelAI 参数的图片可直接反推。有参数的图片可切换到「标签反推」。反推只估计画面标签，不能还原原始生成种子、负面提示词或采样配置。结果可编辑、复制、追加或替换正面提示词。普通和角色阈值沿用桌面设置的默认值 0.70 和 0.90，修改筛选项无需重新推理。
+- 模型不打包进 APK。检视右上角齿轮可打开「反推模型」。点「选择目录并下载」选择一个可写的本地文件夹，应用直接在其中下载 `model.onnx`（1,271,365,854 字节）和 `selected_tags.csv`（596,868 字节）。两项均校验成功后该文件夹会自动设为模型位置，重启应用后仍保留。下载建议在 Wi-Fi 和前台进行。暂停后重新选择同一目录可以续传。已存在且校验匹配的文件会直接复用，已有同名文件校验失败则不覆盖，请换用空文件夹。
+- 如果已有上述两个文件，可放入手机同一文件夹后点「选择已有模型目录」，选中直接包含两个文件的目录。请选择支持随机读取的本地存储，避免云盘或虚拟文件夹。读取和推理使用系统目录授权，无需 Root。模型目录与生成图片的自动存档目录分别配置。推理完毕关闭会话，未在私有目录额外保留一份模型。
+- 未指定其他模型位置时，应用会自动查找 `Android/data/dev.naistudio/files/models/pixai-tagger-v0.9-onnx/`。其中两项文件大小均匹配后会显示该目录，实际反推前会再次核对 SHA-256。手动选定的目录优先，可在「反推模型」里切回应用目录。卸载应用会移除应用目录。
+- [PixAI Tagger v0.9](https://huggingface.co/pixai-labs/pixai-tagger-v0.9) 使用 [DeepGHS 的 ONNX 导出与标签表](https://huggingface.co/deepghs/pixai-tagger-v0.9-onnx/tree/d8cf666911a2c3d10d586d7823259192313c7eb7)。应用按该版本校验两个文件的 SHA-256，使用 448 × 448 RGB 输入，按标签 ID 对齐 13,461 项。只支持该版本及对应标签表。
+- 「设置 → 本地推理 → 标签反推设备」默认 GPU 优先。GPU 使用 MNN 3.6.2 的 OpenCL Buffer 和 FP32 精度，OpenCL 不可用时尝试 CPU。CPU 使用 ONNX Runtime Android 1.23.2。两种模式从同一份原版 model.onnx 读取权重。APK 内只增加运算库、执行图和权重索引。检视页的反推结果上方显示实际设备。详见 [GPU 构建说明](tools/pixai/README.md)。
+- 「推理结束后卸载模型」默认开启，控制标签反推、手动本地超分及自动化本地超分。关闭可连续复用同一模型，仍会核对外置文件的 SHA-256。切换模型、重新开启卸载或系统内存紧张时可提前回收。系统强行停止会结束进程，磁盘文件仍保留。从最近任务划走时，后台生成服务可以继续运行。
+- 反推在独立进程内执行。启动前根据系统低内存阈值、物理内存和模型是否已加载检查余量，执行期间监视可用内存和进程占用，必要时只中止反推。低内存时请稍后重试。不会自动改用 FP16。超分按图像尺寸预估内存，并在分块时复查。
+- 「设置 → 本地推理」可刷新内存状态，显示选定设备的冷启动门槛。每次推理都重新检测。优先读取 `/sys/kernel/mm/memcomp/stat` 或旧版 `memcompress/stat`。普通应用读不到这些文件时，Haruhi 可通过零传统交换空间下非零的 `Zswapped` 判断压缩活动。旧版 26w37f 还可以使用当前进程的 `VmSwap` 辅助判断。识别无需 Root，不把压缩数据大小累加到可用内存。
+- 冷启动时，压缩活动已确认、物理内存至少 8 GiB、两次间隔 150 ms 的采样稳定且系统无低内存告警，才会考虑降低启动门槛。可读的 PSI 压力升高时回到标准保护或加大余量。无 PSI 权限时额外预留 96 MiB。GPU 和 CPU 的模型预算分别为 1280 和 1536 MiB。模型已缓存时单独判断余量。无有效压缩信号时沿用标准门槛。日志标签 `NaiMemory` 记录判定依据，不含图片、提示词和密钥。
+- 「另存为无元数据 PNG」会移除常规文本元数据及识别到的上述两种透明通道载荷，原图不变。不会消除画面内的文字、水印或其他类型的隐写数据。
 
-- Tag completion is loaded from `assets/tagsheet/`.
-- Supports prompt weight highlighting, prompt normalization, prompt shortcuts, and random style tags.
-- Supports a Wildcards drawer, using explicit `__name__` syntax by default with configurable behavior in settings.
-- Supports conversion between classic NAI weights, NAI 4+ numeric weights, and SD-WebUI weight syntax.
-- Supports prompt-generation assistance through the NovelAI text API.
+## 图库与设置
 
-### Reference Images and Vibe
+- 点历史记录旁的「图库」按日期分组浏览。日期筛选显示选中日及更早的记录，「仅收藏」可组合筛选。点爱心收藏，点网格图标调节缩略图。点图片返回生成预览，当前提示词保持不变。点全屏图标可左右翻页，双击或双指缩放。
+- 长按图库缩略图或点顶部多选图标进入多选。点图片切换选中状态，「全选」「反选」覆盖当前日期和收藏筛选下的所有图片，包含屏幕外的图片。底部可批量收藏、取消收藏或删除。批量删除需要确认。点 × 或返回键退出多选。
+- 图库与生成预览的全屏浏览器右上角有删除键，点击立即删除当前图片，不弹确认框。删除后继续看下一张，末尾回到上一张，删完当前列表后自动退出全屏。
+- 点「…」或长按全屏图片查看信息、发送到超分、复制、分享、另存、导出无元数据 PNG 或删除。可载入全部生成参数、保留当前种子载入其余参数，或只载入种子。分享原图可能包含原始生成信息。
+- 生成页与图库右上角的「设置」均可切换跟随系统、亮色、暗色。Android 12 及以上可打开「桌面壁纸取色」，使用系统的 Material 3 动态配色。
+- 「生成图片保存位置」默认仅保存到应用图库。选中可写文件夹后，单次生成、自动化生成及自动超分会在该目录下按图片保存时的手机本地日期另存一份。例如选择 `Pictures/NAI`，会自动创建并复用 `Pictures/NAI/2026-12-25/`。生成原图和自动超分结果的文件名前缀分别为 `NAI-` 和 `NAI-SR-`。单独超分页仍由用户手动导出。
+- 选择或更换文件夹只影响新图片。图库仍使用应用私有历史，不扫描所选文件夹。删除图库记录不删除自定义目录副本。目录授权失效、同名文件阻挡日期子目录等情况会提示保存失败，应用图库仍保留图片，不会因外部写入失败重发生成请求。选「恢复为仅应用图库」可停止额外保存。
 
-- Supports official NAI Vibe Transfer.
-- Supports official NAI Precise Reference, with character, style, and character-plus-style reference types.
-- Supports local Vibe pre-encode caching to avoid repeated encoding cost.
-- Includes a Vibe pre-encode manager for viewing, cleaning, relocating source images, and exporting encoded files.
-- Can optionally copy Vibe source images into the local workspace for long-term reference management.
+## 工具 → 自动化 → 生成
 
-### Automation
+- 在生成页设好提示词和参数。点底部「工具」→「自动化」，设置请求间隔、请求次数和错误处理。可以单独保存，也可以点「运行」，检查预计消耗后确认。首张立即请求，后续在每次结束后随机等待，最小值与最大值相同即固定间隔。
+- 默认间隔 5–15 秒，默认 100 次。次数为 0 表示持续运行，可能持续消耗 Anlas 和 V5 额度。失败与重试也占用请求次数。HTTP 状态码相同才累计连续重试次数，0 表示停止，−1 表示不限次数。遇到网络超时、账户查询失败且无可用账号、参数非法或触发额度保护时停止。
+- 每轮读取当前生成参数，重新检查额度，处理随机种子和快捷提示词。成功生成的图片逐张写入历史。点底部「停止」可以中断等待，已发出的请求会等到本次结束并保存收到的图片。
+- 单张与自动化使用安卓前台服务和有超时的 CPU 唤醒锁，允许切换应用或息屏，不需要 root。通知只显示当前请求序号与上限，例如 `3/100`、`3/∞` 或单张的 `1/1`。点通知可回到生成页。任务结束会移除通知并释放唤醒锁。
+- 请允许通知。支持实况通知的系统会按权限和系统策略决定是否突出显示，其他系统使用常规进度通知。可在「工具」进入通知设置或应用详情。如果长时间锁屏后中断，请检查系统省电策略和后台联网限制。强制停止或系统结束进程后不会自动重新发起付费请求。
 
-- Supports saving and loading automation presets.
-- Supports request count limits, request intervals, and HTTP error retry policies.
-- Supports randomized sizes, prompt shortcuts, style tags, and Vibe selections.
-- Supports automatic upscaling after generation.
-- Supports automatically applying a post-processing preset chain after generation.
+## 可选的 Root 伪息屏
 
-### Post-Processing
+1. 日常后台生成沿用默认模式，不会申请 Root。要试用时，打开「工具 → Root 伪息屏 → 试用 5 秒」，确认后允许本应用使用 Root。试用不会访问生成接口。若系统隐藏了 su，请先检查 Root 管理器中的应用授权。
+2. 单张或自动化生成开始后，点页面顶部的「伪息屏」。每次需手动确认，授权仅用于调用固定的主屏控制脚本。脚本通过 `cmd display power-off 0` 关闭主屏面板，窗口在前台请求保持唤醒。设备必须同时支持 `power-off` 和 `power-reset`。未取得权限或命令不支持时保留普通生成任务。
+3. **设备仍然解锁**。请将手机放在安全、通风处，避免误触和过热。按音量上键结束伪息屏。部分机型关闭面板时会同时禁用触控。若无法触控，按电源键正常锁屏，再唤醒手机。退出伪息屏不会取消生成。
+4. 生成结束、应用失去焦点、进入锁屏或关闭弹窗时，程序请求恢复系统决定的面板状态。独立脚本遇到输入关闭或 8 秒收不到心跳时也会尝试恢复。脚本不修改全局休眠、屏幕超时、亮度或锁屏设置。系统进程故障、断网、过热或系统强制终止都可能影响长时间运行。
 
-- Supports effect-chain editing, ordering, undo, redo, preset saving, and preset application.
-- Built-in effects include brightness/contrast, saturation/vibrance, temperature, glow, radial blur, vignette, chromatic aberration, noise, Gamma, pixelate, solid block, scanline, and JPEG loss.
-- Preview and export are handled by a unified post-processing render service. It prefers the Win2D GPU path and falls back to the CPU path for effect chains that are not suitable for GPU rendering.
-- Pixelate and solid block support region editing directly in the preview area.
+设计参考 [MAA-Meow 的主屏供电控制](https://github.com/Aliothmoon/MAA-Meow/blob/35b7b4fa14553afcbdfb0b189273ed775ec8581b/app/src/main/java/com/aliothmoon/maameow/remote/internal/PowerController.kt)。此处采用系统的主屏命令，具体实现见 [Android DisplayManagerService](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/display/DisplayManagerService.java)。
 
-### Local Upscaling
+## 编辑菜单
 
-- Uses ONNX Runtime DirectML for local upscaling, with GPU/CPU preference configurable in settings.
-- Bundles anime-oriented upscaler models under `models/upscaler/`.
-- Supports slider or direct numeric target-scale input, multi-pass processing toward the target scale, and tiled inference to reduce memory pressure on large images.
+点击正负提示词切换栏右侧的编辑图标。预设分辨率沿用生成页的尺寸选择器。
 
-### Inspection, Metadata, and Reverse Tagging
+- **规范化提示词** 同时处理主提示词和所有角色的正负提示词。八个选项可以分别开关。默认会移除中文，使用中文提示词时请关闭「移除非 ASCII 字符」。应用前可预览。
+- **随机风格提示词** 从内置牌库抽取 1–10 个不同的风格标签，默认 3 个，最低出现次数为 80。标签取自原版 assets/tagsheet/danbooru.csv 的类别 1，按标签去重并取最高出现次数，保留 51,023 条记录。
+- **随机风格提示词（指定）** 填入 2–10 位不同画师，例如 `whate=3r, shirasu uni, wakeme yogurt, hanahiyo (hoimin)`。支持中英文逗号、顿号或换行，自动合并大小写、下划线与空格造成的重复。每张抽取数量可从 1 调至牌库人数。
+- **单独设置画师权重** 打开「随机权重」，点一位画师的名字，填写上下限并确定。可以分别设置多位画师，最后点「开启持续抽卡」或「保存抽卡设置」。例如全局范围设为 0.25–0.55，给 `whate=3r` 的上下限都填 1.1，给 `shirasu uni` 设为 0.7–0.85。只有抽中对应画师时才应用独立范围，抽取概率不变。再次点画师名可恢复全局范围。关闭随机权重会暂停所有权重设置，重新打开即可恢复。保存牌库时会清除已移除画师的独立范围。
+- **持续抽卡** 两种牌库各自保留配置，同时只能开启一种。随机权重默认范围为 0.5–2.0，可指定上下限，最多两位小数，相同上下限产生固定权重。选择正面或负面开头，点「换一组」预览，再点「开启持续抽卡」。单次生成和自动化每次请求都会重新抽取，同组不重复。预览不锁定下一张。生成页点抽卡栏修改设置，点右侧 × 关闭。开启状态在重启后保留。
+- **历史复用** 抽卡只改变当次请求，草稿保持原样。历史记录包含当次抽取结果。开启抽卡时复用本应用的历史参数，会移除上次自动添加的前缀，关闭后复用会保留整串提示词。
+- **快捷提示词** 设置简写和对应提示词。发送时仅展开按英文逗号或换行分隔的完整简写，忽略大小写，重复项以第一条为准。草稿保留简写，历史记录保存实际发送时展开的文本。
+- **清空全部提示词** 移除正负提示词、角色和参考图。保留生成参数、快捷提示词和历史记录。
+- **重置生成参数** 恢复 V5 Full、28 步、CFG 3.0、随机种子等默认值，保留尺寸、提示词、角色和参考图。
+- 「发送到超分」会把当前历史图的副本送入超分页。没有选中图片时入口禁用。重绘、后期保留禁用入口。后续可向 EditMenu 的 receivers 传入各 Destination 对应的 ImageReceiver，接收当前选中的历史记录。
 
-- Supports dragging in or opening images to inspect NovelAI metadata.
-- Can restore prompts, character prompts, character coordinates and custom-position settings, parameters, and reference-image information back into generation or image-to-image workspaces.
-- Image parameter imports let you select prompts, characters, model, generation settings, size, seed, and references independently. Seeds are unchecked by default. Characters can be replaced or appended, and recorded actual prompts can be imported.
-- The inspect page has separate Tagger and Import actions. The import dialog ends with Send to generation, Send to image-to-image, and Cancel buttons. The image import checkbox stays visible and only applies when sending to image-to-image. Leaving it unchecked preserves the canvas and imports only the selected parameters.
-- Supports removing metadata on save and global metadata stripping.
-- Supports image obfuscation and de-obfuscation.
-- Can optionally configure a local ONNX reverse tagger model for image tag inference.
-- Supports common WD14, SmilingWolf, and PixAI Tagger model directory formats by reading tag definitions from `selected_tags.csv`.
-- Separates reverse-tagging results into general tags, character tags, and rating tags, with configurable thresholds and optional rating-tag inclusion in generated prompts.
+## 超分
 
-### Local Experience
+在生成页选中历史记录，点「编辑 → 发送到超分」。也可直接从「工具 → 超分」打开系统文件选择器。原图副本和最近一次成功的结果保存在应用私有目录。点击全屏图标可放大、平移、切换原图和结果。点「保存 PNG」指定文件位置，或点「用结果继续超分」。更换输入、清空或用新结果替换旧结果之前，请先导出需要保留的图片。清空超分页不影响生成历史。
 
-- Supports Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Russian, German, French, Spanish, and Latin UI resources.
-- Supports light mode, dark mode, system theme, and transparency options.
-- Supports SuperDrop: drag an image into the window and choose generation prompt, Vibe, Precise Reference, image-to-image, upscale, post-processing, or inspection targets.
-- API tokens are encrypted with Windows DPAPI and stored under the current local user.
-- Supports privacy mode, where generated results are not automatically written to `output/` or generation history.
-- The default delete behavior moves files to the system recycle bin; settings can switch this to permanent deletion.
+- 默认本地超分，无需账号、联网或 Root。Anime6B 适合插画，AnimeVideo v3 较快。倍率从 1.0 到 4.0，步长 0.1，默认 2.0。两个模型都按原生 4× 处理，按目标像素范围采样，透明图分开推理颜色和 Alpha。优先用 Vulkan，加载或推理失败时尝试 CPU。可手动切换为仅使用 CPU。模型权重存储精度、分块和降采样算法会使结果与桌面版有细微差异。
+- 本地超分按块报告进度，取消会等当前块结束。为限制内存消耗，单边上限 32,768 像素，输入文件最多 128 MiB，图像最多 6400 万像素，输入和输出位图的合计内存预算为应用堆上限的 60%。超限时会提示调整。后台任务复用生成服务。
+- NovelAI 官方超分固定 2×，上限 3,145,728 输入像素。仅在确认后上传重编码的 PNG，估算 1–4 Anlas。可在「额度管理」开启额度保护并拦截官方超分。官方接口按桌面版 1.3.2 实现，验证使用本地模拟服务器。
+- 在「工具 → 自动化」启用「生成后自动超分」可独立指定本地模型和倍率。默认关闭。每次成功生成先保存原图，再另存超分结果。两条记录复用同一套原始生成参数，超分失败不会重复发送生成请求。
+- 推理参考 [RealSR-NCNN-Android](https://github.com/tumuyan/RealSR-NCNN-Android/blob/master/RealSR-NCNN-Android-CLI/RealSR/src/main/jni/realsr.cpp)。权重取自 [1.13.2 发布包](https://github.com/tumuyan/RealSR-NCNN-Android/releases/tag/1.13.2) 中的 models-Real-ESRGAN-anime/x4 和 models-Real-ESRGANv3-anime/x4。NCNN 与 Real-ESRGAN 的许可文件位于 app/src/main/assets/upscale/。
 
-## Models and Parameters
+## 本机数据
 
-Generation models:
+- NovelAI 账号查询、生成和官方超分请求发往 `https://image.novelai.net`，对应路径为 `/user/data`、`/ai/generate-image` 和 `/ai/upscale`。生成前后重新查询额度。多账号优先采用预计耗点最低的可用账号，同等条件优先剩余额度高者。主动下载反推模型时还会连接 Hugging Face 及其文件分发服务。
+- 密钥通过 Android Keystore 中的 AES-GCM 密钥加密。草稿、历史记录和导入的参考图存于应用私有目录。未使用的参考图副本在下次启动时清理。卸载应用会移除应用私有数据。自定义文件夹中的副本可独立保留，重要图片请做好备份。
+- 不读取桌面端账号。此版本不导入桌面端的历史。依赖图生图的增强、局部重绘和后期尚未接入。
 
-- `nai-diffusion-5-full`
-- `nai-diffusion-5-curated`
-- `nai-diffusion-4-5-full`
-- `nai-diffusion-4-5-curated`
-- `nai-diffusion-4-full`
-- `nai-diffusion-4-curated-preview`
-- `nai-diffusion-3`
-- `nai-diffusion-furry-3`
+## 真机回归
 
-Inpainting models:
+v0.2.1 修复了 Android ICU 不接受未转义的右花括号导致三个编辑入口闪退的问题。空权重匹配单独初始化，快捷提示词分隔和随机权重结尾检测也不再依赖正则表达式。
 
-- `nai-diffusion-5-full-inpainting`
-- `nai-diffusion-4-5-full-inpainting`
-- `nai-diffusion-4-5-curated-inpainting`
-- `nai-diffusion-4-full-inpainting`
-- `nai-diffusion-4-curated-inpainting`
-- `nai-diffusion-3-inpainting`
-- `nai-diffusion-furry-3-inpainting`
-
-`nai-diffusion-5-curated-inpainting` is intentionally not listed because the
-model is not currently available for generation.
-
-Samplers:
-
-- `k_euler_ancestral`
-- `k_euler`
-- `k_dpmpp_2m`
-- `k_dpmpp_sde`
-- `k_dpmpp_2s_ancestral`
-- `k_dpm_2`
-- `k_dpm_fast`
-- `k_dpmpp_2m_sde`
-- `ddim`
-- `ddim_v3`
-
-Schedulers:
-
-- `native`
-- `karras`
-- `exponential`
-- `polyexponential`
-
-## Requirements
-
-- Windows 10 or Windows 11.
-- .NET SDK `9.0.301` or a compatible newer feature-band SDK when building from source.
-- Windows App SDK build support, usually provided by Visual Studio 2022 and related Windows development components.
-- A NovelAI API token for generation, image-to-image, Vibe encoding, prompt generation, account quota, and other online features.
-- Optional: a local ONNX reverse tagger model directory for image tag inference. The model directory must contain a `.onnx` model and `selected_tags.csv`.
-
-Check the local SDK:
+在已解锁的测试设备上可使用独立包名 dev.naistudio.check 验证，不需要登录。使用 JDK、SDK、Python 3 和 adb，在项目根目录运行以下命令。脚本只对独立测试应用执行点击，检查三个弹层、随机换组及返回后进程存活，并将截图放到 app/build/device-check 下。
 
 ```powershell
-dotnet --info
+.\gradlew.bat assembleDeviceCheck
+adb -s <设备序列号> install -r app/build/outputs/apk/deviceCheck/app-deviceCheck.apk
+python -X utf8 qa/check_editors.py <设备序列号>
+python -X utf8 qa/check_automation.py <设备序列号>
+adb -s <设备序列号> shell pm grant dev.naistudio.check android.permission.POST_NOTIFICATIONS
+python -X utf8 qa/check_background.py <设备序列号> single
+python -X utf8 qa/check_background.py <设备序列号> unlimited
+python -X utf8 qa/check_background.py <设备序列号> finite --sleep
 ```
 
-## Repository Layout
+deviceCheck 变体移除了联网权限，使用本地模拟接口。后台脚本会让独立测试包退到桌面，检查服务、唤醒锁、通知序号、保存张数及结束清理。`--sleep` 会短暂关闭屏幕并唤醒，可能需要重新解锁。正式安装包不含测试入口。
 
-```text
-NAITool/
-|-- NAITool.sln
-|-- src/
-|   |-- NAITool/             Main WinUI 3 desktop application
-|   `-- NAIToolLauncher/     Outer launcher executable
-|-- assets/
-|   |-- fxpresets/           Default post-processing presets
-|   |-- i18n/                Multilingual UI resources
-|   |-- icon/                Application icon
-|   |-- img/                 Bundled app images
-|   |-- splash/              Splash screen assets
-|   |-- svg/                 SVG resources used by the UI
-|   |-- tagsheet/            Tag completion and style data
-|   `-- wildcards/           Bundled wildcard resources
-|-- models/
-|   `-- upscaler/            Bundled local upscaler models
-|-- publish.ps1              Local publish script
-|-- Directory.Build.props    Shared build output layout
-|-- global.json              .NET SDK version policy
-|-- CONTRIBUTING.md
-|-- SECURITY.md
-`-- LICENSE
-```
+在 adb 已具备 Root 权限的测试机上，可另行运行 `python -X utf8 qa/check_panel.py <设备序列号> preview`。将 preview 换成 stall 可检查心跳超时，换成 panel 或 longPanel 可检查 5 或 40 次模拟生成及面板恢复。测试需要独立测试包的通知权限。测试脚本通过临时 adb reverse 连接将隔离应用的固定控制消息转发给设备上的同一份面板脚本，测试包本身无需 Root。正式版由应用直接请求 su，不包含测试连接。
 
-## Build
+M332BF 的 40 次本地模拟生成回归中，面板关闭约 205 秒，系统保持唤醒，每一轮的通知计数均通过核对，结束时保存 40 张测试图，面板恢复且通知清除。另验证了 5 秒试用、音量上键恢复和心跳中断恢复。该设备的模拟双击未能唤醒面板。此验证使用设备上有 Root 权限的 ADB 测试通道，未在正式包中授权 su，未测试数小时持续联网生成。
 
-For development builds, use `Debug | x64`:
+安装上述离线测试包并授予通知权限后，在 M332BF 上运行 `python -X utf8 qa/check_upscale.py <设备序列号>` 可验证两款 NCNN 模型、GPU 和 CPU、透明度、取消、编辑菜单、全屏对比、清空、832 × 1216 放大 4× 和自动生成后超分。真机点击脚本使用该机的屏幕尺寸。
+
+运行 `python -X utf8 qa/check_gallery.py <设备序列号>` 可在已解锁的 M332BF 上检查图库与主题。测试在离线包的缓存目录内模拟文档提供方，核验重启后目录授权、同日复用、跨日归档、写入冲突和文件内容，不会请求用户相册权限。
+
+## 构建及测试
+
+使用 JDK 17、Android SDK Platform 35、Build Tools 34.0.0、Platform Tools。将 SDK 路径写入本机 local.properties 的 sdk.dir，或设置 ANDROID_HOME。首次构建需要联网下载依赖。
 
 ```powershell
-dotnet build .\NAITool.sln -c Debug -p:Platform=x64
+.\gradlew.bat testDebugUnitTest lintDebug assembleDebug
+.\package.ps1
 ```
 
-A successful build creates the development runtime layout:
+源码已包括 arm64-v8a 的 JNI 和 NCNN 动态库，常规构建无需另装 NDK。若修改 app/src/main/cpp/upscale.cpp，在 Windows 上将 Android NDK r27d 和 [NCNN Android Vulkan shared 20261020](https://github.com/Tencent/ncnn/releases/tag/20261020) 解压至 .work/，运行 `.\\build-native.ps1`，再重新打包。脚本也接受 -Ndk 和 -Ncnn 路径参数。
 
-```text
-build/Debug/
-|-- NAI Utility Tool.exe     Launcher entry point
-|-- bin/                     Main application and dependencies
-|-- assets/                  Junction to repository assets
-|-- models/                  Junction to repository models
-|-- user/
-|-- output/
-`-- logs/
-```
+`package.ps1` 默认使用本机 Android 调试证书，生成经 R8 优化的自用安装包。公开发布时使用 `.\package.ps1 -Release`，通过环境变量 `NAI_RELEASE_KEYSTORE` 和 `NAI_RELEASE_PASSWORD` 提供外部 PKCS12 密钥库路径和密码，别名为 `nai-android`。已有签名轮换记录时通过 `NAI_RELEASE_LINEAGE` 指定其路径。脚本校验签名和对齐，并生成 SHA-256 校验文件。不要提交私钥或密码。
 
-To build only the main application:
+测试使用本地 MockWebServer 和 Robolectric，界面示例中的余额为模拟数据。未使用真实密钥进行在线出图测试。
 
-```powershell
-dotnet build .\src\NAITool\NAITool.csproj -c Debug -p:Platform=x64
-```
+## 许可证与致谢
 
-## Run
-
-After a full build, run the launcher from the repository root:
-
-```powershell
-.\build\Debug\NAI Utility Tool.exe
-```
-
-You can also open `NAITool.sln` in Visual Studio or Rider and run `src/NAITool/NAITool.csproj` for debugging.
-
-On first launch, the quick tour can configure language, NovelAI API token, asset-protection mode, and the optional reverse tagger model directory.
-
-## Publish
-
-Use the included script to create a local publish package:
-
-```powershell
-.\publish.ps1
-```
-
-By default, it publishes `Release`, `win-x64` to:
-
-```text
-publish/NAI Utility Tool/
-|-- NAI Utility Tool.exe     Launcher entry point
-|-- bin/                     Main application and dependencies
-|-- assets/                  Runtime assets
-|-- models/                  Bundled upscaler models
-|-- user/                    Default user data directories and presets
-|-- output/
-`-- logs/
-```
-
-You can specify configuration and runtime:
-
-```powershell
-.\publish.ps1 -Configuration Release -Runtime win-x64
-```
-
-Declared project runtimes include:
-
-- `win-x64`
-- `win-x86`
-- `win-arm64`
-
-## Runtime Data and Privacy
-
-The app writes runtime data beside the executable so development and published layouts behave consistently. The following directories and files are local data, generated output, or sensitive configuration and should not be committed:
-
-- `user/config/settings.json`
-- `user/config/apiconfig.json`
-- `user/fxpresets/`
-- `user/userprompts/`
-- `user/wildcards/`
-- `user/automation/`
-- `user/vibe/`
-- `output/`
-- `logs/`
-- `build/`
-- `publish/`
-
-`user/config/apiconfig.json` stores API tokens and cached account information. The current version encrypts tokens with Windows DPAPI, but the file is still sensitive and should not be uploaded, screenshotted publicly, or attached to issue logs.
-
-Privacy-related options:
-
-- Privacy mode: generated results are not automatically saved to `output/` and are not added to history.
-- Global metadata stripping: removes metadata automatically when saving images.
-- Delete behavior: choose between moving files to the system recycle bin or permanent deletion.
-- Developer logs: enable only when troubleshooting, and check logs for tokens, account data, or private local paths before submitting issues.
-
-## Models and External Assets
-
-The repository includes small local upscaler models under `models/upscaler/` for the built-in upscale workflow.
-
-Local reverse tagger models are not part of the repository. The recommended default is to place user-downloaded reverse tagger models under `models/tagger/` or another local directory, then select that directory in settings. The model directory must contain a `.onnx` model and `selected_tags.csv`; the app reads the CSV column layout to support common WD14, SmilingWolf, and PixAI Tagger tag tables. This directory is excluded by `.gitignore` because models can be large and may have separate license terms.
-
-The tagsheet, wildcards, presets, and other resources under `assets/` may come from third-party or derived data. If you redistribute this application, package it into another project, or use it commercially, review the original source licenses and redistribution terms for those resources and any additional models.
-
-## Contributing
-
-When opening issues, please include:
-
-- Reproduction steps
-- Expected behavior and actual behavior
-- Screenshots or screen recordings
-- Relevant log snippets
-- Windows version, .NET SDK version, GPU, and driver information
-
-Before submitting PRs, please confirm:
-
-- Changes are focused and do not include unrelated formatting or runtime data.
-- At least one local build verification has completed.
-- README or related documentation is updated when the change affects user behavior.
-- `publish.ps1` is rechecked when the change affects the publish layout.
-
-Do not commit:
-
-- `user/`
-- `output/`
-- `logs/`
-- `build/`
-- `publish/`
-- API tokens, account information, private local paths, or downloaded large model files
-
-See `CONTRIBUTING.md` and `SECURITY.md` for more details.
-
-## License
-
-This project is licensed under GPL-3.0. See `LICENSE` for the full license text. If you use this project's source code or design as a reference, please provide attribution and link back to this repository.
+本项目遵循上游 [GNU GPL v3.0](LICENSE)。Android 版由 SonnetoEnd 于 2026 年 12 月 25 日整理发布，重写了移动界面、后台任务、存储与本地推理部分。第三方库、权重和数据各自保留原有许可，详见 [组件说明](app/src/main/assets/NOTICE.txt)。本项目与 NovelAI 官方无隶属关系。

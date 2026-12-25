@@ -1,62 +1,28 @@
-# IDE and local workspace files
-.vs/
-.vscode/
+.work/
+.gradle/
+.kotlin/
+**/build/
+local.properties
 .idea/
-.cursor/
-*.suo
-*.user
-*.csproj.user
-*.sln.DotSettings.user
-*.sln.docstates
-
-# .NET build outputs
-**/bin/
-**/obj/
-build/
-[Dd]ebug/
-[Rr]elease/
-x64/
-x86/
-ARM64/
-
-# Publish artifacts and packaged releases
-publish/
-*.7z
-*.zip
-
-# Runtime data / user-generated files
-**/logs/
-**/output/
-**/user/
-*.log
-
-# Environment files
+*.iml
+dist/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+*.lineage
+*.apk
+*.aab
 .env
 .env.*
-
-# User-downloaded models (upscaler is shipped, tagger is user-provided)
-models/tagger/
-
-# Python cache
+keystore.properties
+signing.properties
+*.onnx
+*.onnx.data
+*.log
+*.dpapi
+.cxx/
 __pycache__/
-*.py[cod]
-
-# Test and coverage artifacts
-TestResults/
-*.coverage
-coverage*.json
-BenchmarkDotNet.Artifacts/
-
-# Reverse-engineering / generated scratch files
-decompiled_current/
-decompiled_full/
-decompiled_*.txt
-
-# OS noise
-Thumbs.db
-Desktop.ini
-.DS_Store
-
-# Local design/source assets not used by builds
-.local/
-tests
+*.pyc

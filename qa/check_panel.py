@@ -1,0 +1,107 @@
+"""Panel regression on a root-capable adb device. Only use with the offline QA variant."""
+import shlex
+import socket
+from check_editors import *
+
+mode = sys.argv[2]
+assert mode in ('preview', 'volume', 'touch', 'stall', 'panel', 'longPanel')
+assert adb('shell','id','-u').strip() == b'0'
+assert b'android.permission.INTERNET' not in adb('shell','dumpsys','package',PKG)
+assert b'showing=false' in adb('shell','dumpsys','window','policy')
+assert b'nai_panel_test' not in adb('reverse','--list')
+script = Path('app/src/main/res/raw/panel_session.sh').read_text(encoding='utf-8')
+adb('shell','am','force-stop',PKG)
+if mode in ('panel','longPanel'):
+    adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.ProbeActivity','--es','mode',mode)
+    time.sleep(1.6)
+    controls = nodes()
+    capture('panel-running')
+    tap(next(item for item in controls if item['text'].strip() == '伪息屏'))
+else:
+    adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.MainActivity')
+    time.sleep(1)
+    tap(find('工具',nodes()))
+    settings = nodes()
+    capture('panel-tools')
+    tap(find('试用 5 秒', settings))
+dialog = nodes()
+capture('panel-confirm')
+confirm = find('请求 Root 并开启',dialog)
+server = socket.socket()
+server.bind(('127.0.0.1',0))
+server.listen(1)
+server.settimeout(8)
+endpoint = 'localabstract:nai_panel_test'
+adb('reverse',endpoint,'tcp:'+str(server.getsockname()[1]))
+guard = None
+def power():
+    return [line.strip() for line in adb('shell','dumpsys','SurfaceFlinger').splitlines() if b'powerMode=' in line][0]
+try:
+    tap(confirm)
+    conn,_ = server.accept()
+    with conn, conn.makefile('rb') as client:
+        check_app()
+        conn.settimeout(8)
+        guard = subprocess.Popen(['adb','-s',sys.argv[1],'shell','-T','su -c '+shlex.quote(script)],
+                                 stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+        assert guard.stdout.readline().strip() == b'ready'
+        conn.sendall(b'ready\n')
+        start = time.monotonic()
+        last = -10
+        triggered = False
+        while True:
+            command = client.readline(12)
+            if not command: break
+            assert command in (b'off\n',b'hold\n',b'restore\n')
+            if command == b'off\n':
+                check_app()
+            guard.stdin.write(command)
+            guard.stdin.flush()
+            result = guard.stdout.readline().strip()
+            assert result in (b'dark',b'held',b'restored'), result
+            conn.sendall(result+b'\n')
+            if result == b'restored': break
+            elapsed = time.monotonic()-start
+            if elapsed-last >= 10:
+                time.sleep(.35)
+                print(round(elapsed,1),power(),flush=True)
+                assert power() == b'powerMode=Off'
+                assert b'mWakefulness=Awake' in adb('shell','dumpsys','power')
+                check_app()
+                last = elapsed
+            if mode == 'touch' and not triggered:
+                check_app()
+                adb('shell','input tap 450 550; sleep 0.12; input tap 450 550')
+                triggered = True
+            if mode == 'volume' and not triggered:
+                adb('shell','input','keyevent','KEYCODE_VOLUME_UP')
+                triggered = True
+            if mode == 'stall':
+                assert guard.wait(timeout=12)==0
+                break
+        guard.stdin.close()
+        guard.wait(timeout=10)
+        time.sleep(.6)
+        seconds = time.monotonic()-start
+        print(mode,'restored after',round(seconds,1),'seconds',power(),flush=True)
+        assert power() == b'powerMode=On'
+        if mode == 'preview': assert 5 <= seconds < 8
+        if mode == 'volume': assert seconds < 4
+        if mode == 'touch':
+            print('Double tap detected' if seconds < 4 else 'No touch response, automatic restore used')
+        if mode == 'stall': assert 7 < seconds < 12
+        if mode in ('panel','longPanel'):
+            assert seconds > (175 if mode=='longPanel' else 12)
+            assert b'PARTIAL_WAKE_LOCK                 \'NAI:Generation\'' not in adb('shell','dumpsys','power')
+            time.sleep(.5)
+            result = adb('logcat','-d','-s','NaiProbe:I','*:S').decode(errors='ignore')
+            print(result[:200])
+finally:
+    server.close()
+    adb('reverse','--remove',endpoint)
+    if guard:
+        if guard.poll() is None:
+            guard.stdin.close()
+            guard.wait(timeout=10)
+        if power() == b'powerMode=Off':
+            adb('shell','cmd','display','power-reset','0')

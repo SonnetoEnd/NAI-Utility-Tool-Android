@@ -1,0 +1,11 @@
+* text=auto
+gradlew text eol=lf
+*.sh text eol=lf
+*.bat text eol=crlf
+*.tsv text eol=lf
+*.param text eol=lf
+*.jar binary
+*.graph binary
+*.bin binary
+*.so binary
+*.png binary

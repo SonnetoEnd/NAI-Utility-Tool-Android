@@ -1,0 +1,50 @@
+"""Offline NCNN checks. Requires the isolated deviceCheck APK and an unlocked phone."""
+from check_editors import *
+
+assert b'android.permission.INTERNET' not in adb('shell','dumpsys','package',PKG)
+
+def probe(mode, expected):
+    adb('shell','am','force-stop',PKG)
+    adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.ProbeActivity','--es','mode',mode)
+    pid = adb('shell','pidof', PKG).decode().strip()
+    assert pid.isdigit()
+    for _ in range(270):
+        lines = adb('logcat','-d','--pid',pid,'-v','brief','-s','NaiSr:I','*:S').decode(errors='replace')
+        if expected in lines:
+            print(lines[-480:],flush=True)
+            return
+        if 'FAIL' in lines: raise RuntimeError(lines)
+        time.sleep(.55)
+    raise TimeoutError(mode)
+
+probe('sr','PASS')
+adb('shell','am','force-stop',PKG)
+adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.MainActivity')
+time.sleep(1.2)
+tap(find('编辑',nodes()))
+menu=nodes()
+capture('sr-menu')
+tap(find('发送到超分',menu))
+page=nodes()
+find('217 × 145',page)
+find('Anime6B',page)
+capture('sr-input')
+check_app()
+adb('shell','input','swipe','620','1950','620','790','350')
+time.sleep(.7)
+capture('sr-controls')
+tap(find('4×',nodes()))
+tap(find(' 开始超分',nodes()))
+time.sleep(4)
+done=nodes()
+find('保存 PNG',done)
+assert any('已完成' in row['text'] and '868 × 580' in row['text'] for row in done)
+capture('sr-result')
+tap(find('全屏对比',done))
+tap(find('查看原图',nodes()))
+tap(find('退出预览',nodes()))
+tap(find('清空超分图片',nodes()))
+tap(find('清空',nodes()))
+find('选择图片',nodes())
+probe('largeSr','PASS')
+probe('autoSr','valid=true')

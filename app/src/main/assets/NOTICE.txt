@@ -1,0 +1,27 @@
+NAI Utility Tool Android v0.8.3
+https://github.com/SonnetoEnd/NAI-Utility-Tool-Android
+
+Android port and modifications by SonnetoEnd, 2026-12-25.
+Based on NAI Utility Tool 1.3.2 by Aeka0 and contributors:
+https://github.com/Aeka0/NAI-Utility-Tool/tree/Release132
+The Android client uses Kotlin, Jetpack Compose and Material 3. The style tag
+table was filtered and deduplicated from the desktop artist tag data.
+The project is distributed under GPL-3.0. See licenses/GPL-3.0.txt.
+This independent client is not affiliated with NovelAI.
+
+Third-party components retain their respective licenses.
+
+* ncnn and Real-ESRGAN anime models: see upscale/ncnn-LICENSE.txt and
+  upscale/Real-ESRGAN-LICENSE.txt. Models sourced from RealSR-NCNN-Android
+  1.13.2 (https://github.com/tumuyan/RealSR-NCNN-Android).
+* MNN 3.6.2 (https://github.com/alibaba/MNN), Apache-2.0. Android build
+  patches FileLoader.cpp and CMakeLists.txt for descriptor-based weight
+  loading, external range mapping and the JNI bridge. See tools/pixai.
+* PixAI Tagger v0.9 by PixAI Labs, ONNX export by deepghs, Apache-2.0:
+  https://huggingface.co/deepghs/pixai-tagger-v0.9-onnx
+  Includes the converted execution graph and index for external weights.
+  The ONNX weights and label file are not included.
+* AndroidX, Kotlin, Coil, OkHttp, Okio and Gson use Apache-2.0.
+  See MNN-LICENSE.txt for the Apache License, Version 2.0.
+* ONNX Runtime Android 1.23.2 by Microsoft: see licenses/onnxruntime-LICENSE
+  and licenses/onnxruntime-ThirdPartyNotices.txt.
