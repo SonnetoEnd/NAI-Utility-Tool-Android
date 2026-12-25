@@ -5,7 +5,7 @@ assert b'android.permission.INTERNET' not in adb('shell','dumpsys','package',PKG
 
 def probe(mode, expected):
     adb('shell','am','force-stop',PKG)
-    adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.ProbeActivity','--es','mode',mode)
+    adb('shell','am','start','-W','-n',PKG+'/'+APP+'.ProbeActivity','--es','mode',mode)
     pid = adb('shell','pidof', PKG).decode().strip()
     assert pid.isdigit()
     for _ in range(270):
@@ -19,7 +19,7 @@ def probe(mode, expected):
 
 probe('sr','PASS')
 adb('shell','am','force-stop',PKG)
-adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.MainActivity')
+adb('shell','am','start','-W','-n',PKG+'/'+APP+'.MainActivity')
 time.sleep(1.2)
 tap(find('编辑',nodes()))
 menu=nodes()

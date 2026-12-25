@@ -21,7 +21,7 @@ python -m pip install --target .work/mnntool cmake==3.31.10 ninja==1.13.2
 ```
 
 3. 构建脚本向临时源码的 FileLoader.cpp 注入 pixai_reader.hpp，并向 CMakeLists.txt 加入 JNI 入口和 C++ 运行库。重新定位项目后需重新解压干净的源码。MNN 许可证在 app/src/main/assets/MNN-LICENSE.txt。图、索引和 JNI 库需要同时更新。
-4. 在独立离线测试包 dev.naistudio.check 的 files/models/pixai-tagger-v0.9-onnx 目录准备原始两文件。用 ProbeActivity 的 mode 参数 pixai、pixaiKeep、pixaiCpuKeep 或 pixaiKeepHold 验证推理、保留和释放。模式 sr 覆盖两个 NCNN 模型及缓存回收。
+4. 在独立离线测试包 com.sonneto.naitoolandroid.check 的 files/models/pixai-tagger-v0.9-onnx 目录准备原始两文件。用 ProbeActivity 的 mode 参数 pixai、pixaiKeep、pixaiCpuKeep 或 pixaiKeepHold 验证推理、保留和释放。模式 sr 覆盖两个 NCNN 模型及缓存回收。
 
 ## 权重读取与隔离
 

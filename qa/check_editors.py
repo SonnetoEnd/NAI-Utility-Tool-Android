@@ -6,7 +6,8 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PKG = 'dev.naistudio.check'
+APP = 'com.sonneto.naitoolandroid'
+PKG = APP + '.check'
 OUT = Path('app/build/device-check')
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -15,7 +16,7 @@ def adb(*args):
 
 def check_app():
     focus = adb('shell', 'dumpsys', 'window').decode(errors='ignore')
-    if not re.search(r'mCurrentFocus=.*dev\.naistudio\.check/', focus):
+    if not re.search(r'mCurrentFocus=.*' + re.escape(PKG) + '/', focus):
         raise RuntimeError('Isolated test app is not focused')
 
 def nodes():
@@ -41,7 +42,7 @@ def capture(name):
     (OUT / (name + '.png')).write_bytes(adb('exec-out','screencap','-p'))
 
 if __name__ == '__main__':
-    adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.MainActivity')
+    adb('shell','am','start','-W','-n',PKG+'/'+APP+'.MainActivity')
     time.sleep(1)
     pid = adb('shell','pidof',PKG)
     home = nodes()

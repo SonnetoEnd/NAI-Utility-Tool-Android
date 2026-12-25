@@ -5,7 +5,7 @@ assert b'android.permission.INTERNET' not in adb('shell','dumpsys','package',PKG
 
 def probe(mode):
     adb('shell','am','force-stop',PKG)
-    adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.ProbeActivity','--es','mode',mode)
+    adb('shell','am','start','-W','-n',PKG+'/'+APP+'.ProbeActivity','--es','mode',mode)
     pid = adb('shell','pidof', PKG).decode().strip()
     assert pid.isdigit()
     for _ in range(120):
@@ -25,7 +25,7 @@ def click(text):
     tap(find(text,nodes()))
 
 adb('shell','am','force-stop',PKG)
-adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.MainActivity')
+adb('shell','am','start','-W','-n',PKG+'/'+APP+'.MainActivity')
 time.sleep(1.2)
 pid = adb('shell','pidof', PKG)
 capture('gallery-home')
@@ -66,7 +66,7 @@ find('生成预览',nodes())
 assert pid == adb('shell','pidof',PKG)
 print('PASS gallery and themes', flush=True)
 adb('shell','am','force-stop',PKG)
-adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.MainActivity')
+adb('shell','am','start','-W','-n',PKG+'/'+APP+'.MainActivity')
 time.sleep(1.2)
 click('图库')
 find('取消收藏',nodes())
@@ -75,7 +75,7 @@ click('全部日期')
 # activity and the actual menu package immediately before tapping its row.
 def date_popup():
     focus = adb('shell','dumpsys','window').decode(errors='ignore')
-    assert re.search(r'mFocusedApp=.*dev\.naistudio\.check/',focus)
+    assert re.search(r'mFocusedApp=.*' + re.escape(PKG) + '/',focus)
     data = adb('exec-out','uiautomator','dump','/dev/tty')
     root = ET.fromstring(data[data.index(b'<?xml'):data.index(b'</hierarchy>')+12])
     return [n.attrib for n in root.iter('node') if n.get('package') == PKG and

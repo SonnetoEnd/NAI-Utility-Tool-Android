@@ -2,7 +2,7 @@
 
 [下载最新 APK](https://github.com/SonnetoEnd/NAI-Utility-Tool-Android/releases/latest) · [版本记录](https://github.com/SonnetoEnd/NAI-Utility-Tool-Android/releases) · [Windows 上游](https://github.com/Aeka0/NAI-Utility-Tool) · [GPL-3.0](LICENSE)
 
-基于 [Aeka0 与贡献者的 NAI Utility Tool 1.3.2](https://github.com/Aeka0/NAI-Utility-Tool/tree/Release132) 移植的非官方 NovelAI 安卓客户端。使用 Kotlin、Jetpack Compose 和 Material 3 实现。Android 版本独立编号，当前源码版本为 **v0.8.4**，适用于 **Android 9 及以上的 arm64-v8a 设备**。
+基于 [Aeka0 与贡献者的 NAI Utility Tool 1.3.2](https://github.com/Aeka0/NAI-Utility-Tool/tree/Release132) 移植的非官方 NovelAI 安卓客户端。使用 Kotlin、Jetpack Compose 和 Material 3 实现。Android 版本独立编号，当前源码版本为 **v0.8.5**，适用于 **Android 9 及以上的 arm64-v8a 设备**。
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="31%" alt="生成和历史记录">
@@ -15,6 +15,8 @@
 - **检视和超分** 可导入 NovelAI 元数据，使用 CPU 或 GPU 离线反推，或用内置模型放大图片。反推模型需另行下载或指定本地目录。
 
 ## 安装
+
+从 v0.8.5 起，正式包名为 `com.sonneto.naitoolandroid`。Android 会将它与旧版 `dev.naistudio` 分开安装。安装新包不会自动迁移旧版的图库、账号、设置或模型。请先保留旧版，确认数据已另行备份或迁移后再卸载。
 
 在 [Releases](https://github.com/SonnetoEnd/NAI-Utility-Tool-Android/releases/latest) 下载以 `.apk` 结尾的文件。可用同名 `.sha256` 文件核对下载内容。联网生成需要自己的 NovelAI API 密钥和可用额度。普通生成和本地推理无需 Root。
 
@@ -36,7 +38,7 @@
 - 无有效 NovelAI 参数的图片可直接反推。有参数的图片可切换到「标签反推」。反推只估计画面标签，不能还原原始生成种子、负面提示词或采样配置。结果可编辑、复制、追加或替换正面提示词。普通和角色阈值沿用桌面设置的默认值 0.70 和 0.90，修改筛选项无需重新推理。
 - 模型不打包进 APK。检视右上角齿轮可打开「反推模型」。点「选择目录并下载」选择一个可写的本地文件夹，应用直接在其中下载 `model.onnx`（1,271,365,854 字节）和 `selected_tags.csv`（596,868 字节）。两项均校验成功后该文件夹会自动设为模型位置，重启应用后仍保留。下载建议在 Wi-Fi 和前台进行。暂停后重新选择同一目录可以续传。已存在且校验匹配的文件会直接复用，已有同名文件校验失败则不覆盖，请换用空文件夹。
 - 如果已有上述两个文件，可放入手机同一文件夹后点「选择已有模型目录」，选中直接包含两个文件的目录。请选择支持随机读取的本地存储，避免云盘或虚拟文件夹。读取和推理使用系统目录授权，无需 Root。模型目录与生成图片的自动存档目录分别配置。推理完毕关闭会话，未在私有目录额外保留一份模型。
-- 未指定其他模型位置时，应用会自动查找 `Android/data/dev.naistudio/files/models/pixai-tagger-v0.9-onnx/`。其中两项文件大小均匹配后会显示该目录，实际反推前会再次核对 SHA-256。手动选定的目录优先，可在「反推模型」里切回应用目录。卸载应用会移除应用目录。
+- 未指定其他模型位置时，应用会自动查找 `Android/data/com.sonneto.naitoolandroid/files/models/pixai-tagger-v0.9-onnx/`。其中两项文件大小均匹配后会显示该目录，实际反推前会再次核对 SHA-256。手动选定的目录优先，可在「反推模型」里切回应用目录。卸载应用会移除应用目录。
 - [PixAI Tagger v0.9](https://huggingface.co/pixai-labs/pixai-tagger-v0.9) 使用 [DeepGHS 的 ONNX 导出与标签表](https://huggingface.co/deepghs/pixai-tagger-v0.9-onnx/tree/d8cf666911a2c3d10d586d7823259192313c7eb7)。应用按该版本校验两个文件的 SHA-256，使用 448 × 448 RGB 输入，按标签 ID 对齐 13,461 项。只支持该版本及对应标签表。
 - 「设置 → 本地推理 → 标签反推设备」默认 GPU 优先。GPU 使用 MNN 3.6.2 的 OpenCL Buffer 和 FP32 精度，OpenCL 不可用时尝试 CPU。CPU 使用 ONNX Runtime Android 1.23.2。两种模式从同一份原版 model.onnx 读取权重。APK 内只增加运算库、执行图和权重索引。检视页的反推结果上方显示实际设备。详见 [GPU 构建说明](tools/pixai/README.md)。
 - 「推理结束后卸载模型」默认开启，控制标签反推、手动本地超分及自动化本地超分。关闭可连续复用同一模型，仍会核对外置文件的 SHA-256。切换模型、重新开启卸载或系统内存紧张时可提前回收。系统强行停止会结束进程，磁盘文件仍保留。从最近任务划走时，后台生成服务可以继续运行。
@@ -110,14 +112,14 @@
 
 v0.2.1 修复了 Android ICU 不接受未转义的右花括号导致三个编辑入口闪退的问题。空权重匹配单独初始化，快捷提示词分隔和随机权重结尾检测也不再依赖正则表达式。
 
-在已解锁的测试设备上可使用独立包名 dev.naistudio.check 验证，不需要登录。使用 JDK、SDK、Python 3 和 adb，在项目根目录运行以下命令。脚本只对独立测试应用执行点击，检查三个弹层、随机换组及返回后进程存活，并将截图放到 app/build/device-check 下。
+在已解锁的测试设备上可使用独立包名 com.sonneto.naitoolandroid.check 验证，不需要登录。使用 JDK、SDK、Python 3 和 adb，在项目根目录运行以下命令。脚本只对独立测试应用执行点击，检查三个弹层、随机换组及返回后进程存活，并将截图放到 app/build/device-check 下。
 
 ```powershell
 .\gradlew.bat assembleDeviceCheck
 adb -s <设备序列号> install -r app/build/outputs/apk/deviceCheck/app-deviceCheck.apk
 python -X utf8 qa/check_editors.py <设备序列号>
 python -X utf8 qa/check_automation.py <设备序列号>
-adb -s <设备序列号> shell pm grant dev.naistudio.check android.permission.POST_NOTIFICATIONS
+adb -s <设备序列号> shell pm grant com.sonneto.naitoolandroid.check android.permission.POST_NOTIFICATIONS
 python -X utf8 qa/check_background.py <设备序列号> single
 python -X utf8 qa/check_background.py <设备序列号> unlimited
 python -X utf8 qa/check_background.py <设备序列号> finite --sleep

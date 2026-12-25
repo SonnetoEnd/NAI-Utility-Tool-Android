@@ -1,7 +1,7 @@
 """Use only on a fresh, isolated deviceCheck installation."""
 from check_editors import *
 
-adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.MainActivity')
+adb('shell','am','start','-W','-n',PKG+'/'+APP+'.MainActivity')
 time.sleep(1)
 pid = adb('shell','pidof',PKG)
 home = nodes()

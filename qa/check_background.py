@@ -7,7 +7,7 @@ sleep_screen = '--sleep' in sys.argv
 assert b'android.permission.INTERNET' not in adb('shell','dumpsys','package',PKG)
 assert b'mWakefulness=Awake' in adb('shell','dumpsys','power')
 adb('shell','am','force-stop',PKG)
-adb('shell','am','start','-W','-n',PKG+'/dev.naistudio.ProbeActivity','--es','mode',mode)
+adb('shell','am','start','-W','-n',PKG+'/'+APP+'.ProbeActivity','--es','mode',mode)
 pid = adb('shell','pidof',PKG).decode().strip()
 assert pid.isdigit()
 output = ''

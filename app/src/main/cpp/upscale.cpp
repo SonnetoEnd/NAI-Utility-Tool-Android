@@ -93,7 +93,7 @@ bool process(ncnn::Net& net, const Pixels& src, const Pixels& dst,
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_naistudio_NativeSr_open(JNIEnv* env, jobject, jobject assets, jboolean fast, jboolean gpu) {
+Java_com_sonneto_naitoolandroid_NativeSr_open(JNIEnv* env, jobject, jobject assets, jboolean fast, jboolean gpu) {
     // LocalModels serializes all NCNN inference. No other net can own this device.
     struct Cleanup {
         bool pending;
@@ -116,7 +116,7 @@ Java_dev_naistudio_NativeSr_open(JNIEnv* env, jobject, jobject assets, jboolean 
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_naistudio_NativeSr_transparent(JNIEnv* env, jobject, jobject image) {
+Java_com_sonneto_naitoolandroid_NativeSr_transparent(JNIEnv* env, jobject, jobject image) {
     Pixels src(env, image);
     if (!src.ptr) return false;
     for (unsigned y = 0; y < src.info.height; ++y) {
@@ -127,7 +127,7 @@ Java_dev_naistudio_NativeSr_transparent(JNIEnv* env, jobject, jobject image) {
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_dev_naistudio_NativeSr_tile(JNIEnv* env, jobject, jlong handle, jobject source, jobject dest,
+Java_com_sonneto_naitoolandroid_NativeSr_tile(JNIEnv* env, jobject, jlong handle, jobject source, jobject dest,
     jint x, jint y, jint size, jboolean alpha) {
     try {
         Pixels src(env, source), dst(env, dest);
@@ -136,7 +136,7 @@ Java_dev_naistudio_NativeSr_tile(JNIEnv* env, jobject, jlong handle, jobject sou
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_dev_naistudio_NativeSr_close(JNIEnv*, jobject, jlong handle) {
+Java_com_sonneto_naitoolandroid_NativeSr_close(JNIEnv*, jobject, jlong handle) {
     delete reinterpret_cast<ncnn::Net*>(handle);
     // NCNN keeps a pool of intermediate Vulkan buffers beyond the lifetime of Net.
     ncnn::destroy_gpu_instance();

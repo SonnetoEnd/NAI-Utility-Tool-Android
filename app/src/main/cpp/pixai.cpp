@@ -24,7 +24,7 @@ struct Engine {
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_naistudio_NativePixai_open(JNIEnv* env, jobject, jbyteArray plan, jint fd) {
+Java_com_sonneto_naitoolandroid_NativePixai_open(JNIEnv* env, jobject, jbyteArray plan, jint fd) {
     {
         std::unique_ptr<Engine> engine(new Engine());
         auto& e = *engine;
@@ -61,7 +61,7 @@ Java_dev_naistudio_NativePixai_open(JNIEnv* env, jobject, jbyteArray plan, jint 
 }
 
 extern "C" JNIEXPORT jfloatArray JNICALL
-Java_dev_naistudio_NativePixai_score(JNIEnv* env, jobject, jlong handle, jobject input) {
+Java_com_sonneto_naitoolandroid_NativePixai_score(JNIEnv* env, jobject, jlong handle, jobject input) {
     {
         auto& e=*reinterpret_cast<Engine*>(handle);
         if(env->GetDirectBufferCapacity(input)!=3*448*448) return nullptr;
@@ -92,6 +92,6 @@ Java_dev_naistudio_NativePixai_score(JNIEnv* env, jobject, jlong handle, jobject
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_dev_naistudio_NativePixai_close(JNIEnv*, jobject, jlong handle) {
+Java_com_sonneto_naitoolandroid_NativePixai_close(JNIEnv*, jobject, jlong handle) {
     delete reinterpret_cast<Engine*>(handle);
 }
