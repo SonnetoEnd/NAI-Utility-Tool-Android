@@ -2,7 +2,7 @@
 
 [下载最新 APK](https://github.com/SonnetoEnd/NAI-Utility-Tool-Android/releases/latest) · [版本记录](https://github.com/SonnetoEnd/NAI-Utility-Tool-Android/releases) · [Windows 上游](https://github.com/Aeka0/NAI-Utility-Tool) · [GPL-3.0](LICENSE)
 
-基于 [Aeka0 与贡献者的 NAI Utility Tool 1.3.2](https://github.com/Aeka0/NAI-Utility-Tool/tree/Release132) 移植的非官方 NovelAI 安卓客户端。使用 Kotlin、Jetpack Compose 和 Material 3 实现。Android 版本独立编号，当前为 **v0.8.3**，适用于 **Android 9 及以上的 arm64-v8a 设备**。
+基于 [Aeka0 与贡献者的 NAI Utility Tool 1.3.2](https://github.com/Aeka0/NAI-Utility-Tool/tree/Release132) 移植的非官方 NovelAI 安卓客户端。使用 Kotlin、Jetpack Compose 和 Material 3 实现。Android 版本独立编号，当前源码版本为 **v0.8.4**，适用于 **Android 9 及以上的 arm64-v8a 设备**。
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="31%" alt="生成和历史记录">
@@ -63,12 +63,15 @@
 - 单张与自动化使用安卓前台服务和有超时的 CPU 唤醒锁，允许切换应用或息屏，不需要 root。通知只显示当前请求序号与上限，例如 `3/100`、`3/∞` 或单张的 `1/1`。点通知可回到生成页。任务结束会移除通知并释放唤醒锁。
 - 请允许通知。支持实况通知的系统会按权限和系统策略决定是否突出显示，其他系统使用常规进度通知。可在「工具」进入通知设置或应用详情。如果长时间锁屏后中断，请检查系统省电策略和后台联网限制。强制停止或系统结束进程后不会自动重新发起付费请求。
 
-## 可选的 Root 伪息屏
+## 伪息屏
 
-1. 日常后台生成沿用默认模式，不会申请 Root。要试用时，打开「工具 → Root 伪息屏 → 试用 5 秒」，确认后允许本应用使用 Root。试用不会访问生成接口。若系统隐藏了 su，请先检查 Root 管理器中的应用授权。
-2. 单张或自动化生成开始后，点页面顶部的「伪息屏」。每次需手动确认，授权仅用于调用固定的主屏控制脚本。脚本通过 `cmd display power-off 0` 关闭主屏面板，窗口在前台请求保持唤醒。设备必须同时支持 `power-off` 和 `power-reset`。未取得权限或命令不支持时保留普通生成任务。
-3. **设备仍然解锁**。请将手机放在安全、通风处，避免误触和过热。按音量上键结束伪息屏。部分机型关闭面板时会同时禁用触控。若无法触控，按电源键正常锁屏，再唤醒手机。退出伪息屏不会取消生成。
-4. 生成结束、应用失去焦点、进入锁屏或关闭弹窗时，程序请求恢复系统决定的面板状态。独立脚本遇到输入关闭或 8 秒收不到心跳时也会尝试恢复。脚本不修改全局休眠、屏幕超时、亮度或锁屏设置。系统进程故障、断网、过热或系统强制终止都可能影响长时间运行。
+在「工具 → 伪息屏 → 试用 5 秒」预览两种模式。试用不会发起生成请求。单张生成、自动化或超分开始后，点页面顶部的「伪息屏」即可选择。
+
+- **低亮度信息屏（默认，无需 Root）** 在纯黑背景上显示 Anlas、V5 剩余额度和当前任务。批量进度与通知一致，例如 `3/100` 或 `3/∞`。成功张数和失败次数单独显示。额度沿用生成页数据，未知值显示为「—」。双击屏幕或按音量上键退出。
+- **防烧屏** 仅将当前窗口的亮度设为 2.5%，实际亮度由设备决定。隐藏系统栏，每 30 秒中显示 28 秒、全黑 2 秒，整组文字在 25 个区域间轮换，每次在区域内随机偏移。试用时加速演示。这样可降低烧屏风险，长时间无人查看时可选全黑模式。
+- **Root 关闭面板** 通过 `cmd display power-off 0` 关闭主屏面板，期间无法显示数字。设备必须支持 `power-off` 和 `power-reset`，每次开启需手动确认。未获授权或命令不支持时保留普通生成任务。按音量上键恢复，部分机型关闭面板时会禁用触控。独立脚本遇到输入关闭或 8 秒收不到心跳时也会尝试恢复。
+
+**设备仍然解锁**。两种模式都请求前台保持唤醒，请把手机放在安全、通风处。任务结束或窗口失去焦点后退出，提前退出不会取消生成。按电源键可正常锁屏并转入普通后台模式。应用不修改系统亮度、休眠或锁屏设置。
 
 设计参考 [MAA-Meow 的主屏供电控制](https://github.com/Aliothmoon/MAA-Meow/blob/35b7b4fa14553afcbdfb0b189273ed775ec8581b/app/src/main/java/com/aliothmoon/maameow/remote/internal/PowerController.kt)。此处采用系统的主屏命令，具体实现见 [Android DisplayManagerService](https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/display/DisplayManagerService.java)。
 
@@ -121,6 +124,8 @@ python -X utf8 qa/check_background.py <设备序列号> finite --sleep
 ```
 
 deviceCheck 变体移除了联网权限，使用本地模拟接口。后台脚本会让独立测试包退到桌面，检查服务、唤醒锁、通知序号、保存张数及结束清理。`--sleep` 会短暂关闭屏幕并唤醒，可能需要重新解锁。正式安装包不含测试入口。
+
+运行 `python -X utf8 qa/check_panel.py <设备序列号> dimPanel` 可在独立测试包中模拟 10 次生成，检查低亮度、额度变化、进度、文字换位和结束恢复。此模式无需 Root。
 
 在 adb 已具备 Root 权限的测试机上，可另行运行 `python -X utf8 qa/check_panel.py <设备序列号> preview`。将 preview 换成 stall 可检查心跳超时，换成 panel 或 longPanel 可检查 5 或 40 次模拟生成及面板恢复。测试需要独立测试包的通知权限。测试脚本通过临时 adb reverse 连接将隔离应用的固定控制消息转发给设备上的同一份面板脚本，测试包本身无需 Root。正式版由应用直接请求 su，不包含测试连接。
 

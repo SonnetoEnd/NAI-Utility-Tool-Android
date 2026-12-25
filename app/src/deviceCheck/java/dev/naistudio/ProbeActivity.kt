@@ -25,11 +25,16 @@ class OfflineApp : NaiApp(), ImageApi, Tokens {
     override fun upscale(token: String, png: ByteArray): ByteArray = error("Offline")
     override fun read() = emptyList<String>()
     override fun save(tokens: List<String>) = Unit
-    override fun balance(token: String) = Balance(10000, 100, 3)
+    @Volatile var dimTestCount: Int? = null
+    override fun balance(token: String): Balance {
+        val used = dimTestCount ?: 0
+        return Balance(10000L - used, 100 - used, 3)
+    }
     override fun generate(token: String, settings: Options, cache: File, beforeSend: () -> Unit,
                           encode: (Reference) -> String): ByteArray {
         beforeSend()
         Thread.sleep(3800)
+        dimTestCount = dimTestCount?.plus(1)
         return ByteArrayOutputStream().apply {
             Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, this)
         }.toByteArray()
@@ -89,6 +94,7 @@ class ProbeActivity : Activity() {
                 }
                 return@launch
             }
+            app.dimTestCount = if (mode == "dimPanel") 0 else null
             if (vm.accounts.isEmpty()) vm.connect("offline") {}
             while (vm.checking) delay(50)
             if (mode == "styleDraw") {
@@ -154,13 +160,14 @@ class ProbeActivity : Activity() {
             else vm.startAutomation(AutomationSettings(1500,1500,when (mode) {
                 "finite" -> 3
                 "panel" -> 5
+                "dimPanel" -> 10
                 "longPanel" -> 40
                 else -> 0
             }))
-            if (mode == "panel" || mode == "longPanel") startActivity(Intent(app, MainActivity::class.java))
+            if (mode in listOf("panel", "longPanel", "dimPanel")) startActivity(Intent(app, MainActivity::class.java))
             Log.i("NaiProbe","start $mode")
             val seen = mutableSetOf<String>()
-            withTimeout(if (mode == "longPanel") 240000L else 30000L) {
+            withTimeout(if (mode.endsWith("Panel")) 240000L else 30000L) {
                 while (vm.working) {
                     val n = manager.activeNotifications.firstOrNull { it.id == 132 }?.notification
                     if (n != null) {

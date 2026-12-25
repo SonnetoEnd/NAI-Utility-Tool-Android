@@ -38,6 +38,31 @@ class SmokeTest {
         File("build/$tag.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG,100,it) }
     }
 
+    @Test fun dimPreviewMovesBlanksAndExits(): Unit = with(compose) {
+        val vm = Studio(activity.application)
+        val brightness = activity.window.attributes.screenBrightness
+        setContent { StudioTheme { Generator(vm) } }
+        awaitReady(vm)
+        onNodeWithText("工具").performClick()
+        onNodeWithText("试用 5 秒").performScrollTo().performClick()
+        onNodeWithText("Root 关闭面板").performClick()
+        onNodeWithText("请求 Root 并开启").assertExists()
+        onNodeWithText("低亮度信息屏").performClick()
+        onNodeWithText("开启信息屏").performClick()
+        waitForIdle()
+        val count = onNodeWithText("1/100")
+        val before = count.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        onNodeWithText("V5  —").assertIsDisplayed()
+        mainClock.advanceTimeBy(2350)
+        count.assertDoesNotExist()
+        mainClock.advanceTimeBy(500)
+        val after = count.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        check(before.left != after.left && before.top != after.top)
+        mainClock.advanceTimeBy(2300)
+        count.assertDoesNotExist()
+        check(!vm.working && activity.window.attributes.screenBrightness == brightness)
+    }
+
     @Test fun gallerySettings(): Unit = with(compose) {
         val app = activity.application
         val png = java.io.ByteArrayOutputStream().also { out ->
@@ -542,6 +567,16 @@ class SmokeTest {
                 vm.autoProgress?.waitUntil != null
             }
             capture("running")
+            onNodeWithText(" 伪息屏").performClick()
+            onNodeWithText("开启信息屏").performClick()
+            onNodeWithText("1/∞").assertIsDisplayed()
+            onNodeWithText("Anlas  150").assertIsDisplayed()
+            onNodeWithText("V5  100%").assertIsDisplayed()
+            onNodeWithText("成功 1 张  ·  失败 0 次").assertIsDisplayed()
+            capture("dim-panel", "1/∞")
+            onNodeWithText("1/∞").performTouchInput { doubleClick() }
+            onNodeWithText("1/∞").assertDoesNotExist()
+            check(vm.working)
             onNodeWithText("停止 · 不限").performClick()
             waitUntil(5000) {
                 org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()

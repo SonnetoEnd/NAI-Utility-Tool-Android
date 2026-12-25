@@ -94,8 +94,8 @@ import kotlin.math.roundToLong
             }
         }
         Section {
-            Heading(Icons.Rounded.Bedtime, "Root 伪息屏")
-            Hint("生成时点页面顶部的「伪息屏」，可关闭主屏面板并保持系统唤醒。手机仍处于解锁状态，任务结束后恢复显示。")
+            Heading(Icons.Rounded.Bedtime, "伪息屏")
+            Hint("生成时点页面顶部的「伪息屏」，可低亮度显示额度和进度，或用 Root 关闭面板。设备仍处于解锁状态。")
             OutlinedButton(preview, Modifier.fillMaxWidth()) { Text("试用 5 秒") }
         }
     }

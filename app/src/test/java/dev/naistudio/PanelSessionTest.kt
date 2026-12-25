@@ -7,6 +7,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PanelSessionTest {
+    @Test fun displayVisitsAllRegionsWithoutParkingOnOneSpot() {
+        val random = kotlin.random.Random(81)
+        val positions = List(1000) { panelPosition(it, random) }
+        positions.chunked(25).forEach { cycle ->
+            assertEquals(25, cycle.map { (x, y) -> (x * 5).toInt() to (y * 5).toInt() }.toSet().size)
+        }
+        positions.zipWithNext { a, b ->
+            assertTrue(a.first in 0f..1f && a.second in 0f..1f)
+            assertTrue(kotlin.math.abs(a.first - b.first) >= .2f)
+            assertTrue(kotlin.math.abs(a.second - b.second) >= .2f)
+        }
+        assertNotEquals(positions[0], positions[25])
+    }
+
     private val output = ByteArrayOutputStream()
     private var closed = false
     private fun session(replies: String) = PanelSession(PanelLink(
