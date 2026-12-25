@@ -24,6 +24,17 @@ internal class PanelLink(
         fun root(app: Application): PanelLink {
             val script = app.resources.openRawResource(R.raw.panel_session)
                 .bufferedReader().use { it.readText() }.replace("\r", "")
+            return start(script)
+        }
+
+        fun shade(app: Application): PanelLink {
+            val apk = app.applicationInfo.sourceDir
+            require(apk.startsWith("/") && !apk.contains('\''))
+            return start("export CLASSPATH='$apk'; exec /system/bin/app_process /system/bin " +
+                "com.sonneto.naitoolandroid.ShadeGuard")
+        }
+
+        private fun start(script: String): PanelLink {
             val process = ProcessBuilder("su", "-c", script).redirectErrorStream(true).start()
             return PanelLink(process.inputStream, process.outputStream, { process.isAlive }) {
                 // Never kill a guard that could still be restoring the panel.

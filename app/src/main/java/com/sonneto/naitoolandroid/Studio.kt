@@ -16,6 +16,7 @@ open class NaiApp : Application() {
         if (level >= 10 && level != 20 && getProcessName()==packageName) LocalModels.release()
     }
     internal open fun openPanel() = PanelLink.root(this)
+    internal open fun openShadeGuard() = PanelLink.shade(this)
     open fun createStudio() = Studio(this, foreground = true)
     val studio by lazy { createStudio() }
 }
@@ -316,15 +317,21 @@ class Studio(private val app: Application, private val api: ImageApi = NovelApi(
     private var pending: (suspend () -> Unit)? = null
     internal fun takePending() = pending.also { pending = null }
 
-    internal var onCounter: ((String) -> Unit)? = null
+    internal var onNotificationChange: (() -> Unit)? = null
+    internal var dimPanelVisible = false
+        set(value) {
+            if (field == value) return
+            field = value
+            onNotificationChange?.invoke()
+        }
 
     internal fun finishGeneration(error: String? = null) {
+        onNotificationChange = null
         if (upscale.running) {
             upscale.running = false
             upscale.cancelling = false
             if (error != null) upscale.message = error
         }
-        onCounter = null
         pending = null
         run = null
         autoProgress = null
@@ -418,7 +425,7 @@ class Studio(private val app: Application, private val api: ImageApi = NovelApi(
         launchGeneration {
             val result = batch.execute({
                 autoProgress = it
-                onCounter?.invoke(it.counter)
+                onNotificationChange?.invoke()
             }) { generateOne(batch) }
             val reason = when {
                 result.error != null -> "自动化停止 · " + message(result.error)

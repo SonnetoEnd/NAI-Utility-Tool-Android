@@ -8,10 +8,6 @@ import android.view.WindowManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,7 +20,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -45,34 +40,8 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
         LaunchedEffect(Unit) { close() }
         return
     }
-    var confirmed by remember(request) { mutableStateOf(false) }
-    var root by remember(request) { mutableStateOf(false) }
-    if (!confirmed) {
-        AlertDialog(onDismissRequest = close,
-            title = { Text(if (preview) "试用伪息屏" else "开启伪息屏") },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Column(Modifier.selectableGroup()) {
-                        for (useRoot in listOf(false, true)) {
-                            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .selectable(root == useRoot, role = Role.RadioButton) { root = useRoot },
-                                verticalAlignment = Alignment.CenterVertically) {
-                                RadioButton(root == useRoot, onClick = null)
-                                Spacer(Modifier.width(12.dp))
-                                Text(if (useRoot) "Root 关闭面板" else "低亮度信息屏")
-                            }
-                        }
-                    }
-                    Text(if (root) "关闭主屏面板后不显示进度。按音量上键恢复，部分机型也支持双击屏幕。"
-                        else "黑底显示额度和进度，每 30 秒换位，期间全黑 2 秒，降低烧屏风险。无需 Root。双击屏幕或按音量上键退出。")
-                    Text("设备仍处于解锁状态，请留在本页。按电源键可正常锁屏。")
-                    Hint(if (preview) "试用 5 秒，不发送生成请求。" else "任务结束后自动退出。提前退出不会停止任务。")
-                }
-            },
-            confirmButton = { Button({ confirmed = true }) { Text(if (root) "请求 Root 并开启" else "开启信息屏") } },
-            dismissButton = { TextButton(close) { Text("取消") } })
-        return
-    }
+    val root = remember(request) { vm.preferences.rootPanel }
+    val guard = remember(request) { !root && vm.preferences.shadeGuard }
 
     Dialog(onDismissRequest = close, properties = DialogProperties(
         usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
@@ -84,8 +53,10 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
         val keyguard = remember { app.getSystemService(KeyguardManager::class.java) }
         val focus = remember { FocusRequester() }
         var dark by remember { mutableStateOf(false) }
+        var unprotected by remember { mutableStateOf(false) }
+        val dim = !root && (!guard || dark || unprotected)
         val exit by rememberUpdatedState(close)
-        DisposableEffect(view, root) {
+        DisposableEffect(view, dim) {
             val window = (view.parent as DialogWindowProvider).window
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             val original = window.attributes.screenBrightness
@@ -93,7 +64,8 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
             val listener = ViewTreeObserver.OnWindowFocusChangeListener { focused ->
                 if (!focused) exit()
             }
-            if (!root) {
+            if (dim) {
+                vm.dimPanelVisible = true
                 // Only the dialog owns this brightness override. Never change system settings.
                 window.attributes = window.attributes.apply { screenBrightness = 0.025f }
                 WindowCompat.getInsetsController(window, view).apply {
@@ -103,24 +75,21 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
                 observer.addOnWindowFocusChangeListener(listener)
             }
             onDispose {
-                if (!root) {
+                if (dim) {
+                    vm.dimPanelVisible = false
                     if (observer.isAlive) observer.removeOnWindowFocusChangeListener(listener)
                     window.attributes = window.attributes.apply { screenBrightness = original }
                 }
                 window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             }
         }
-        LaunchedEffect(request, root) {
+        LaunchedEffect(request, root, guard) {
             focus.requestFocus()
-            if (!root) {
-                if (preview) {
-                    delay(5000)
-                    exit()
-                }
-                return@LaunchedEffect
-            }
+            if (!root && !guard) return@LaunchedEffect
             val result = try {
-                val link = withContext(NonCancellable) { withContext(Dispatchers.IO) { app.openPanel() } }
+                val link = withContext(NonCancellable) {
+                    withContext(Dispatchers.IO) { if (root) app.openPanel() else app.openShadeGuard() }
+                }
                 PanelSession(link).run(preview, { valid() && view.isAttachedToWindow }, {
                     view.hasWindowFocus() && power.isInteractive && !keyguard.isKeyguardLocked
                 }, { dark = true })
@@ -129,8 +98,18 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
             } catch (_: Exception) {
                 PanelResult.DENIED
             }
-            close()
-            if (result.message.isNotEmpty()) vm.notices.trySend(result.message)
+            if (guard && result != PanelResult.DONE && valid() && power.isInteractive && !keyguard.isKeyguardLocked) {
+                unprotected = true
+            } else {
+                exit()
+                if (root && result.message.isNotEmpty()) vm.notices.trySend(result.message)
+            }
+        }
+        LaunchedEffect(dim, preview) {
+            if (dim && preview) {
+                delay(5000)
+                exit()
+            }
         }
         Box(Modifier.fillMaxSize().background(Color.Black)
             .focusRequester(focus)
@@ -143,8 +122,8 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
             }.focusable()
             .pointerInput(Unit) { detectTapGestures(onDoubleTap = { close() }) },
             contentAlignment = Alignment.Center) {
-            if (!root) {
-                DimPanel(vm, preview)
+            if (dim) {
+                DimPanel(vm, preview, unprotected)
             } else if (!dark) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {

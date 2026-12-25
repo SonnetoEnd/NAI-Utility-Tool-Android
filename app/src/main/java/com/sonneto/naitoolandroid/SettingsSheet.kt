@@ -73,6 +73,18 @@ import kotlinx.coroutines.withContext
             } else Hint("桌面壁纸取色需要 Android 12 或更高版本。")
         }
         Section {
+            Heading(Icons.Rounded.Bedtime, "伪息屏方式")
+            PairControl("低亮度信息屏", "Root 关闭面板", config.rootPanel, config::selectRootPanel)
+            if (!config.rootPanel) {
+                Toggle("Root 防下拉", config.shadeGuard, config::protectShade)
+                Hint(if (config.shadeGuard) "开启信息屏时请求 Root，临时禁用通知栏和快捷设置下拉。授权失败时仍可使用普通信息屏。"
+                    else "使用普通全屏模式，无需 Root，屏幕边缘仍可滑出系统栏。")
+            }
+            Hint(if (config.rootPanel) "点「伪息屏」时申请 Root 并关闭主屏面板，期间不显示信息。按音量上键恢复。"
+                else "低亮度显示进度、额度、电量和充电状态，每 30 秒换位并短暂全黑。双击屏幕或按音量上键退出。")
+            Hint("伪息屏期间设备仍处于解锁状态。退出不会停止任务。")
+        }
+        Section {
             Heading(Icons.Rounded.Memory, "本地推理")
             Text("标签反推设备", style = MaterialTheme.typography.titleSmall)
             PairControl("CPU", "GPU 优先", config.taggerGpu, config::taggerBackend)

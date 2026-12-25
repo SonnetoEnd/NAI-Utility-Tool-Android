@@ -43,13 +43,21 @@ class SmokeTest {
         val brightness = activity.window.attributes.screenBrightness
         setContent { StudioTheme { Generator(vm) } }
         awaitReady(vm)
+        onNodeWithContentDescription("设置").performClick()
+        onNodeWithText("Root 关闭面板").performScrollTo().performClick()
+        waitForIdle()
+        check(Preferences(activity.application).rootPanel)
+        onNodeWithText("Root 防下拉").assertDoesNotExist()
+        onNodeWithText("低亮度信息屏").performClick()
+        onNodeWithText("Root 防下拉").performScrollTo().performClick()
+        waitForIdle()
+        check(Preferences(activity.application).let { !it.rootPanel && !it.shadeGuard })
+        onNodeWithContentDescription("关闭").performScrollTo().performClick()
         onNodeWithText("工具").performClick()
         onNodeWithText("试用 5 秒").performScrollTo().performClick()
-        onNodeWithText("Root 关闭面板").performClick()
-        onNodeWithText("请求 Root 并开启").assertExists()
-        onNodeWithText("低亮度信息屏").performClick()
-        onNodeWithText("开启信息屏").performClick()
         waitForIdle()
+        check(vm.dimPanelVisible)
+        onNodeWithText("电量 ", substring = true).assertIsDisplayed()
         val count = onNodeWithText("1/100")
         val before = count.assertIsDisplayed().fetchSemanticsNode().boundsInRoot
         onNodeWithText("V5  —").assertIsDisplayed()
@@ -60,7 +68,7 @@ class SmokeTest {
         check(before.left != after.left && before.top != after.top)
         mainClock.advanceTimeBy(2300)
         count.assertDoesNotExist()
-        check(!vm.working && activity.window.attributes.screenBrightness == brightness)
+        check(!vm.dimPanelVisible && !vm.working && activity.window.attributes.screenBrightness == brightness)
     }
 
     @Test fun gallerySettings(): Unit = with(compose) {
@@ -567,8 +575,8 @@ class SmokeTest {
                 vm.autoProgress?.waitUntil != null
             }
             capture("running")
+            runOnIdle { vm.preferences.protectShade(false) }
             onNodeWithText(" 伪息屏").performClick()
-            onNodeWithText("开启信息屏").performClick()
             onNodeWithText("1/∞").assertIsDisplayed()
             onNodeWithText("Anlas  150").assertIsDisplayed()
             onNodeWithText("V5  100%").assertIsDisplayed()
@@ -576,7 +584,7 @@ class SmokeTest {
             capture("dim-panel", "1/∞")
             onNodeWithText("1/∞").performTouchInput { doubleClick() }
             onNodeWithText("1/∞").assertDoesNotExist()
-            check(vm.working)
+            check(vm.working && !vm.dimPanelVisible)
             onNodeWithText("停止 · 不限").performClick()
             waitUntil(5000) {
                 org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()

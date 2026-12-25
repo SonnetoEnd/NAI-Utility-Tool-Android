@@ -1,5 +1,6 @@
 package com.sonneto.naitoolandroid
 
+import android.os.BatteryManager.*
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.*
@@ -7,6 +8,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PanelSessionTest {
+    @Test fun batteryLevelAndChargingStateAreIndependent() {
+        assertEquals("电量 50%  ·  充电中", batteryLabel(100, 200, BATTERY_STATUS_CHARGING, BATTERY_PLUGGED_USB))
+        assertEquals("电量 100%  ·  已充满", batteryLabel(100, 100, BATTERY_STATUS_FULL, BATTERY_PLUGGED_AC))
+        assertEquals("电量 80%  ·  接电未充电", batteryLabel(80, 100, BATTERY_STATUS_NOT_CHARGING, BATTERY_PLUGGED_WIRELESS))
+        assertEquals("电量 80%  ·  未接电", batteryLabel(80, 100, BATTERY_STATUS_DISCHARGING, 0))
+        assertEquals("电量 —  ·  状态未知", batteryLabel(-1, 0, BATTERY_STATUS_UNKNOWN, -1))
+    }
+
     @Test fun displayVisitsAllRegionsWithoutParkingOnOneSpot() {
         val random = kotlin.random.Random(81)
         val positions = List(1000) { panelPosition(it, random) }

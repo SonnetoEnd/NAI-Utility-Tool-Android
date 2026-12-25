@@ -24,7 +24,8 @@ class GenerationService : Service() {
             return START_NOT_STICKY
         }
         active = true
-        val first = vm.autoProgress?.counter ?: "1/1"
+        fun current() = Progress(vm.autoProgress?.counter ?: "1/1", !vm.dimPanelVisible)
+        val first = current()
         try {
             notifications.createNotificationChannel(
                 NotificationChannel(CHANNEL, "生成进度", NotificationManager.IMPORTANCE_DEFAULT).apply {
@@ -50,12 +51,12 @@ class GenerationService : Service() {
                 }
             }
             var shown = first
-            vm.onCounter = { counter ->
-                if (counter != shown) {
-                    show(counter)
-                    shown = counter
-                }
+            vm.onNotificationChange = {
+                val progress = current()
+                if (progress != shown) show(progress)
+                shown = progress
             }
+            vm.onNotificationChange?.invoke()
             try {
                 work()
             } finally {
@@ -92,13 +93,16 @@ class GenerationService : Service() {
     }
 
     @SuppressLint("MissingPermission")
-    private fun show(text: String) {
+    private fun show(progress: Progress) {
         if (notifications.areNotificationsEnabled()) {
-            runCatching { notifications.notify(ID, notification(text)) }
+            runCatching { notifications.notify(ID, notification(progress)) }
         }
     }
 
-    private fun notification(counter: String): Notification {
+    private data class Progress(val counter: String, val promote: Boolean)
+
+    private fun notification(progress: Progress): Notification {
+        val counter = progress.counter
         val open = Intent(this, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val builder = Notification.Builder(this, CHANNEL)
@@ -112,7 +116,7 @@ class GenerationService : Service() {
         if (Build.VERSION.SDK_INT >= 31) {
             builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         }
-        if (Build.VERSION.SDK_INT >= 36) {
+        if (progress.promote && Build.VERSION.SDK_INT >= 36) {
             builder.addExtras(Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
             // Public Android 16 API, accessed reflectively while compiling against SDK 35.
             runCatching {

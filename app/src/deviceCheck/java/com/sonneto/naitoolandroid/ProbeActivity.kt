@@ -21,6 +21,7 @@ class OfflineApp : NaiApp(), ImageApi, Tokens {
         socket.connect(LocalSocketAddress("nai_panel_test", LocalSocketAddress.Namespace.ABSTRACT))
         return PanelLink(socket.inputStream, socket.outputStream, { socket.isConnected }) { socket.close() }
     }
+    internal override fun openShadeGuard() = openPanel()
     override fun createStudio() = Studio(this, this, this, foreground = true)
     override fun upscale(token: String, png: ByteArray): ByteArray = error("Offline")
     override fun read() = emptyList<String>()

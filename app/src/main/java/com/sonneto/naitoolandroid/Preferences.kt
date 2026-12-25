@@ -19,6 +19,21 @@ enum class Appearance(val title: String) {
 
 class Preferences(context: Context) {
     private val store = context.getSharedPreferences("preferences", 0)
+    var rootPanel by mutableStateOf(store.getBoolean("rootPanel", false))
+        private set
+    var shadeGuard by mutableStateOf(store.getBoolean("shadeGuard", true))
+        private set
+
+    fun protectShade(enabled: Boolean) {
+        shadeGuard = enabled
+        store.edit().putBoolean("shadeGuard", enabled).apply()
+    }
+
+    fun selectRootPanel(enabled: Boolean) {
+        rootPanel = enabled
+        store.edit().putBoolean("rootPanel", enabled).apply()
+    }
+
     var taggerGpu by mutableStateOf(store.getBoolean("taggerGpu",true))
         private set
     var unloadModels by mutableStateOf(store.getBoolean("unloadModels",true))

@@ -4,7 +4,7 @@ import socket
 from check_editors import *
 
 mode = sys.argv[2]
-assert mode in ('preview', 'volume', 'touch', 'stall', 'panel', 'longPanel', 'dimPanel')
+assert mode in ('preview', 'volume', 'touch', 'stall', 'panel', 'longPanel', 'dimPanel', 'shade')
 if mode != 'dimPanel':
     assert adb('shell','id','-u').strip() == b'0'
 assert b'android.permission.INTERNET' not in adb('shell','dumpsys','package',PKG)
@@ -12,29 +12,50 @@ assert b'showing=false' in adb('shell','dumpsys','window','policy')
 assert b'nai_panel_test' not in adb('reverse','--list')
 script = Path('app/src/main/res/raw/panel_session.sh').read_text(encoding='utf-8')
 adb('shell','am','force-stop',PKG)
-if mode in ('panel','longPanel','dimPanel'):
-    adb('shell','am','start','-W','-n',PKG+'/'+APP+'.ProbeActivity','--es','mode',mode)
-    time.sleep(3.7 if mode == 'dimPanel' else 1.6)
+adb('shell','am','start','-W','-n',PKG+'/'+APP+'.MainActivity')
+time.sleep(1.6)
+tap(find('设置', nodes()))
+dim = mode in ('dimPanel','shade')
+tap(find('低亮度信息屏' if dim else 'Root 关闭面板', nodes()))
+if dim:
+    settings = nodes()
+    label = find('Root 防下拉', settings)
+    y = int(re.findall(r'\d+',label['bounds'])[1])
+    switch = min((n for n in settings if n['checkable']=='true'),
+                 key=lambda n: abs(int(re.findall(r'\d+',n['bounds'])[1])-y))
+    if (switch['checked']=='true') != (mode=='shade'):
+        tap(label)
+tap(find('关闭', nodes()))
+if mode in ('panel','longPanel','dimPanel','shade'):
+    adb('shell','am','force-stop',PKG)
+    adb('shell','am','start','-W','-n',PKG+'/'+APP+'.ProbeActivity','--es','mode','dimPanel' if dim else mode)
+    time.sleep(3.7 if dim else 1.6)
     controls = nodes()
     capture('panel-running')
-    tap(next(item for item in controls if item['text'].strip() == '伪息屏'))
+    confirm = next(item for item in controls if item['text'].strip() == '伪息屏')
 else:
-    adb('shell','am','start','-W','-n',PKG+'/'+APP+'.MainActivity')
-    time.sleep(1)
     tap(find('工具',nodes()))
     settings = nodes()
     capture('panel-tools')
-    tap(find('试用 5 秒', settings))
-dialog = nodes()
+    confirm = find('试用 5 秒', settings)
 if mode == 'dimPanel':
-    tap(find('开启信息屏',dialog))
+    tap(confirm)
     start = time.monotonic()
     def reading():
-        ui = nodes()
-        counter = next(n for n in ui if re.fullmatch(r'\d+/10', n['text']))
+        for _ in range(3):
+            try:
+                ui = nodes()
+            except ValueError:  # uiautomator can time out during a frame change
+                continue
+            counter = next((n for n in ui if re.fullmatch(r'\d+/10', n['text'])), None)
+            if counter:
+                break
+        else:
+            raise AssertionError('Missing counter')
         points = int(next(n['text'] for n in ui if n['text'].startswith('Anlas')).split()[1].replace(',', ''))
         find(f'V5  {100 - (10000 - points)}%', ui)
-        print(counter['text'], counter['bounds'], points, flush=True)
+        battery = next(n['text'] for n in ui if re.match(r'电量 \d+%  ·  ', n['text']))
+        print(counter['text'], counter['bounds'], points, battery, flush=True)
         return int(counter['text'].split('/')[0]), counter['bounds'], points
     first = reading()
     assert b'sbrt=0.025' in adb('shell','dumpsys','window')
@@ -47,10 +68,9 @@ if mode == 'dimPanel':
     assert b'done dimPanel saved=10 active=0' in adb('logcat','-d','-s','NaiProbe:I','*:S')
     print('dimPanel passed')
     sys.exit(0)
-tap(find('Root 关闭面板', dialog))
-dialog = nodes()
-capture('panel-confirm')
-confirm = find('请求 Root 并开启',dialog)
+if mode == 'shade':
+    apk = adb('shell','pm','path',PKG).decode().strip().removeprefix('package:')
+    script = 'CLASSPATH='+shlex.quote(apk)+' /system/bin/app_process /system/bin '+APP+'.ShadeGuard'
 server = socket.socket()
 server.bind(('127.0.0.1',0))
 server.listen(1)
@@ -86,6 +106,21 @@ try:
             conn.sendall(result+b'\n')
             if result == b'restored': break
             elapsed = time.monotonic()-start
+            if mode == 'shade':
+                if not triggered:
+                    time.sleep(.65)
+                    check_app()
+                    flags = adb('shell','dumpsys','statusbar')
+                    assert b'pkg=com.sonneto.naitoolandroid' in flags
+                    adb('shell','input','swipe','220','1','220','1600','325')
+                    adb('shell','input','swipe','1050','1','1050','1550','325')
+                    time.sleep(.35)
+                    check_app()
+                    assert b'sbrt=0.025' in adb('shell','dumpsys','window')
+                    triggered=True
+                if elapsed > 8:
+                    adb('shell','input','keyevent','KEYCODE_VOLUME_UP')
+                continue
             if elapsed-last >= 10:
                 time.sleep(.35)
                 print(round(elapsed,1),power(),flush=True)
@@ -108,6 +143,10 @@ try:
         time.sleep(.6)
         seconds = time.monotonic()-start
         print(mode,'restored after',round(seconds,1),'seconds',power(),flush=True)
+        if mode == 'shade':
+            assert triggered and seconds > 8
+            assert b'sbrt=0.025' not in adb('shell','dumpsys','window')
+            assert b'pkg=com.sonneto.naitoolandroid' not in adb('shell','dumpsys','statusbar')
         assert power() == b'powerMode=On'
         if mode == 'preview': assert 5 <= seconds < 8
         if mode == 'volume': assert seconds < 4

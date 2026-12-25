@@ -1,6 +1,7 @@
 -keep class ai.onnxruntime.** { *; }
 -keep class com.sonneto.naitoolandroid.NativePixai { *; }
 -keep class com.sonneto.naitoolandroid.NativeSr { *; }
+-keep class com.sonneto.naitoolandroid.ShadeGuard { public static void main(java.lang.String[]); }
 
 # These types are persisted locally using Gson with stable field names.
 -keep class com.sonneto.naitoolandroid.AutomationSettings { *; }

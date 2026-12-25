@@ -95,7 +95,12 @@ import kotlin.math.roundToLong
         }
         Section {
             Heading(Icons.Rounded.Bedtime, "伪息屏")
-            Hint("生成时点页面顶部的「伪息屏」，可低亮度显示额度和进度，或用 Root 关闭面板。设备仍处于解锁状态。")
+            Hint(when {
+                vm.preferences.rootPanel -> "当前使用 Root 关闭面板，按音量上键恢复。"
+                vm.preferences.shadeGuard -> "低亮度信息屏 · Root 防下拉。双击屏幕或按音量上键退出。"
+                else -> "低亮度信息屏 · 双击屏幕或按音量上键退出。"
+            })
+            Hint("可在「设置 → 伪息屏方式」更改。试用不会发起生成请求，设备仍处于解锁状态。")
             OutlinedButton(preview, Modifier.fillMaxWidth()) { Text("试用 5 秒") }
         }
     }
