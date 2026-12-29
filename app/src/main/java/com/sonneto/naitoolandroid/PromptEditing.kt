@@ -47,13 +47,23 @@ private object PromptNormalizer {
 fun normalizePrompt(source: String, rules: Set<CleanRule>) = PromptNormalizer.normalize(source, rules)
 
 fun Options.mapPrompts(transform: (String) -> String) = copy(
-    positive = transform(positive), negative = transform(negative),
+    positive = transform(positive), negative = transform(negative), stylePrompt = transform(stylePrompt),
     roles = roles.map { it.copy(positive = transform(it.positive), negative = transform(it.negative)) }
 )
 
-fun Options.clearPrompts() = copy(positive = "", negative = "", roles = emptyList(), refs = emptyList())
+fun Options.clearPrompts() = copy(positive = "", negative = "", stylePrompt = "", roles = emptyList(), refs = emptyList())
 fun Options.resetParameters() = Options(width = width, height = height, positive = positive,
-    negative = negative, roles = roles, refs = refs)
+    negative = negative, stylePrompt = stylePrompt, roles = roles, refs = refs)
+
+internal fun Options.combinePromptFields() = copy(
+    positive = listOf(stylePrompt.trim(), positive.trim()).filter(String::isNotEmpty).joinToString(", "),
+    stylePrompt = ""
+)
+
+internal fun <T> List<T>.movePromptItem(from: Int, to: Int): List<T> {
+    if (from == to || from !in indices || to !in indices) return this
+    return toMutableList().apply { add(to, removeAt(from)) }
+}
 
 data class Shortcut(val key: String = "", val text: String = "")
 
@@ -147,6 +157,11 @@ fun Options.prependStyle(style: String, negativeTab: Boolean): Options {
     if (style.isBlank()) return this
     fun prefix(tail: String) = if (tail.isEmpty()) style else "$style, $tail"
     return if (negativeTab) copy(negative = prefix(negative)) else copy(positive = prefix(positive))
+}
+
+internal fun Options.insertSingleStyle(style: String, negativeTab: Boolean, split: Boolean): Options {
+    if (!split || negativeTab) return prependStyle(style, negativeTab)
+    return copy(stylePrompt = listOf(style, stylePrompt).filter { it.isNotBlank() }.joinToString(", "))
 }
 
 enum class Destination(val label: String) {

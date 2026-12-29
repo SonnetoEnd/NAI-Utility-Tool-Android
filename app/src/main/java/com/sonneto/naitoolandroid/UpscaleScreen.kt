@@ -63,7 +63,7 @@ private fun multiplier(scale: Int) = "${scale / 10}.${scale % 10}"
                 ImageRequest.Builder(context).data(image?.file).size(4096,4096)
                     .precision(coil.size.Precision.INEXACT).build()
             }
-            AsyncImage(request, "超分全屏预览", Modifier.fillMaxSize().pointerInput(Unit) {
+            AsyncImage(request, localized("超分全屏预览"), Modifier.fillMaxSize().pointerInput(Unit) {
                 detectTransformGestures { _, pan, factor, _ ->
                     zoom = (zoom * factor).coerceIn(1f, 10f)
                     val x = size.width * (zoom - 1f) / 2
@@ -72,11 +72,11 @@ private fun multiplier(scale: Int) = "${scale / 10}.${scale % 10}"
                 }
             }.graphicsLayer(scaleX = zoom, scaleY = zoom, translationX = offset.x, translationY = offset.y))
             IconButton(close, Modifier.align(Alignment.TopEnd).statusBarsPadding()) {
-                Icon(Icons.Rounded.Close, "退出预览", tint = Color.White)
+                Icon(Icons.Rounded.Close, localized("退出预览"), tint = Color.White)
             }
             if (state.result != null) FilledTonalButton({ state.showResult = !state.showResult },
                 Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp)) {
-                Text(if (state.showResult) "查看原图" else "查看超分结果")
+                Text(if (state.showResult) localized("查看原图") else localized("查看超分结果"))
             }
         }
     }
@@ -119,14 +119,14 @@ private fun multiplier(scale: Int) = "${scale / 10}.${scale % 10}"
     Scaffold(topBar = {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically) {
-            IconButton(back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "返回生成") }
-            Text("超分", Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            if (s.running) TextButton({ panel = PanelRequest(vm.generationId) }) { Text("伪息屏") }
+            IconButton(back) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, localized("返回生成")) }
+            Text(localized("超分"), Modifier.weight(1f), fontSize = 21.sp, fontWeight = FontWeight.Bold)
+            if (s.running) TextButton({ panel = PanelRequest(vm.generationId) }) { Text(localized("伪息屏")) }
             else if (src != null) {
-                IconButton({ clear = true }, enabled = !s.busy) { Icon(Icons.Rounded.DeleteOutline, "清空超分图片") }
+                IconButton({ clear = true }, enabled = !s.busy) { Icon(Icons.Rounded.DeleteOutline, localized("清空超分图片")) }
                 TextButton(choose, enabled = !s.busy) {
                     Icon(Icons.Rounded.AddPhotoAlternate, null, Modifier.size(19.dp))
-                    Text(" 更换图片")
+                    Text(localized(" 更换图片"))
                 }
             }
         }
@@ -144,18 +144,18 @@ private fun multiplier(scale: Int) = "${scale / 10}.${scale % 10}"
                     if (warning != null && !s.running) Text(warning, color = colors.error, fontSize = 13.sp)
                     if (s.running) {
                         if (!s.official) OutlinedButton(s::cancel, Modifier.fillMaxWidth(), enabled = !s.cancelling) {
-                            Text(if (s.cancelling) "正在取消…" else "取消超分")
+                            Text(if (s.cancelling) localized("正在取消…") else localized("取消超分"))
                         }
                     } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         if (result != null) FilledTonalButton({
                             save.launch("upscaled_${System.currentTimeMillis()}.png")
-                        }, Modifier.weight(1f).height(50.dp), enabled = !s.busy) { Text("保存 PNG") }
+                        }, Modifier.weight(1f).height(50.dp), enabled = !s.busy) { Text(localized("保存 PNG")) }
                         Button({
                             focus.clearFocus()
                             if (s.official) confirm = true else vm.startUpscale()
                         }, Modifier.weight(1.2f).height(50.dp), enabled = ready, contentPadding = PaddingValues(6.dp)) {
                             Icon(Icons.Rounded.ZoomOutMap, null, Modifier.size(19.dp))
-                            Text(" 开始超分")
+                            Text(localized(" 开始超分"))
                             if (s.official && cost != null) Text(" · $cost 点")
                         }
                     }
@@ -171,58 +171,67 @@ private fun multiplier(scale: Int) = "${scale / 10}.${scale % 10}"
                         Column(Modifier.fillMaxWidth().height(212.dp), horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
                             Icon(Icons.Rounded.AddPhotoAlternate, null, Modifier.size(42.dp), tint = colors.primary)
-                            Text("选择图片", fontWeight = FontWeight.SemiBold)
-                            Hint("也可从生成页的编辑菜单发送图片")
+                            Text(localized("选择图片"), fontWeight = FontWeight.SemiBold)
+                            Hint(localized("也可从生成页的编辑菜单发送图片"))
                         }
                     }
                 } else {
                     Box(Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainerHigh)
                         .clickable { zoom = true }, contentAlignment = Alignment.Center) {
-                        AsyncImage(active.file, "超分预览", Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 350.dp)
+                        AsyncImage(active.file, localized("超分预览"), Modifier.fillMaxWidth().heightIn(min = 180.dp, max = 350.dp)
                             .aspectRatio(active.size.width.toFloat() / active.size.height))
                         FilledTonalIconButton({ zoom = true }, Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                            Icon(Icons.Rounded.Fullscreen, "全屏对比")
+                            Icon(Icons.Rounded.Fullscreen, localized("全屏对比"))
                         }
                     }
                     if (result != null) {
-                        PairControl("原图", "超分结果", s.showResult) { s.showResult = it }
+                        PairControl(localized("原图"), localized("超分结果"), s.showResult) { s.showResult = it }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton({ s.visible = false; vm.redraw.open(result.file) },
+                                Modifier.weight(1f), enabled = !s.busy && !vm.working) { Text(localized("结果发往重绘")) }
+                            OutlinedButton({ s.visible = false; vm.post.open(result.file) },
+                                Modifier.weight(1f), enabled = !s.busy && !vm.post.busy) { Text(localized("结果发往后期")) }
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Hint("结果  ${result.size}", Modifier.weight(1f))
                             TextButton({
                                 s.replace(result, null)
                                 s.message = "已将结果作为新原图"
-                            }, enabled = !s.busy) { Text("用结果继续超分") }
+                            }, enabled = !s.busy) { Text(localized("用结果继续超分")) }
                         }
                     }
                 }
                 Section {
-                    Heading(Icons.Rounded.AspectRatio, "分辨率")
+                    Heading(Icons.Rounded.AspectRatio, localized("分辨率"))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Hint("原图")
+                            Hint(localized("原图"))
                             Text(src?.size?.toString() ?: "—", fontWeight = FontWeight.SemiBold)
                         }
                         Icon(Icons.Rounded.East, null, tint = colors.primary)
                         Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
-                            Hint("预计输出")
+                            Hint(localized("预计输出"))
                             Text(if (scaleOk) s.target?.toString() ?: "—" else "—",
                                 color = colors.primary, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
                 if (!s.running) Section {
-                    Heading(Icons.Rounded.Tune, "超分设置")
-                    PairControl("本地超分", "NovelAI 2×", s.official) {
+                    Heading(Icons.Rounded.Tune, localized("超分设置"))
+                    PairControl(localized("本地超分"), "NovelAI 2×", s.official) {
                         s.official = it
                         s.rememberOptions()
                     }
                     if (s.official) {
-                        Hint("官方超分固定为 2×，需要上传原图。按输入像素预计消耗 1–4 Anlas。")
+                        Hint(localized("官方超分固定为 2×，需要上传原图。按输入像素预计消耗 1–4 Anlas。"))
                     } else {
-                        Choice("内置模型", s.modelName, listOf("Anime6B","AnimeVideo v3")) {
-                            s.fast = it == "AnimeVideo v3"
+                        OnnxChoice(s.custom, !s.busy)
+                        if (!s.custom.enabled) {
+                            Choice(localized("内置模型"), s.modelName, listOf("Anime6B","AnimeVideo v3")) {
+                                s.fast = it == "AnimeVideo v3"
+                            }
+                            Hint(if (s.fast) localized("快速模式，适合动画画面。图片仅在本机处理。") else localized("高质量模式，适合动漫插画。图片仅在本机处理。"))
                         }
-                        Hint(if (s.fast) "快速模式，适合动画画面。图片仅在本机处理。" else "高质量模式，适合动漫插画。图片仅在本机处理。")
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Slider(s.scale.toFloat(), { s.scale = it.roundToInt(); entry = multiplier(s.scale) },
                                 Modifier.weight(1f), valueRange = 10f..40f, steps = 29)
@@ -233,7 +242,7 @@ private fun multiplier(scale: Int) = "${scale / 10}.${scale % 10}"
                                     entry = next
                                     next.toDoubleOrNull()?.takeIf { it in 1.0..4.0 }?.let { s.scale = (it * 10).roundToInt() }
                                 }
-                            }, Modifier.width(100.dp), label = { Text("倍率") }, suffix = { Text("×") },
+                            }, Modifier.width(100.dp), label = { Text(localized("倍率")) }, suffix = { Text("×") },
                                 singleLine = true, shape = fieldShape, isError = !scaleOk,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                                 keyboardActions = KeyboardActions(onDone = {
@@ -249,25 +258,27 @@ private fun multiplier(scale: Int) = "${scale / 10}.${scale % 10}"
                                     modifier = Modifier.weight(1f))
                             }
                         }
-                        Toggle("仅使用 CPU", s.cpu) { s.cpu = it }
-                        Hint("默认优先使用 Vulkan，无法使用时切换到 CPU。")
+                        if (!s.custom.enabled) {
+                            Toggle(localized("仅使用 CPU"), s.cpu) { s.cpu = it }
+                            Hint(localized("默认优先使用 Vulkan，无法使用时切换到 CPU。"))
+                        }
                     }
                 }
             }
         }
     }
-    if (clear) AlertDialog({ clear = false }, title = { Text("清空超分图片？") },
-        text = { Text("将移除超分页的原图副本和结果。生成历史与已导出的文件会保留。") },
-        dismissButton = { TextButton({ clear = false }) { Text("取消") } },
+    if (clear) AlertDialog({ clear = false }, title = { Text(localized("清空超分图片？")) },
+        text = { Text(localized("将移除超分页的原图副本和结果。生成历史与已导出的文件会保留。")) },
+        dismissButton = { TextButton({ clear = false }) { Text(localized("取消")) } },
         confirmButton = { TextButton({
             clear = false
             s.replace(null, null)
             s.message = ""
-        }) { Text("清空", color = colors.error) } })
+        }) { Text(localized("清空"), color = colors.error) } })
     if (zoom) ZoomPreview(s) { zoom = false }
     panel?.let { PanelDialog(vm, it) { panel = null } }
-    if (confirm && cost != null) AlertDialog({ confirm = false }, title = { Text("使用 NovelAI 官方超分？") },
+    if (confirm && cost != null) AlertDialog({ confirm = false }, title = { Text(localized("使用 NovelAI 官方超分？")) },
         text = { Text("将这张 ${src.size} 的图片上传至 NovelAI，放大至 ${s.target}。预计消耗 $cost Anlas，实际扣点以服务端为准。") },
-        dismissButton = { TextButton({ confirm = false }) { Text("取消") } },
-        confirmButton = { Button({ confirm = false; vm.startUpscale(cost) }, enabled = ready) { Text("确认上传") } })
+        dismissButton = { TextButton({ confirm = false }) { Text(localized("取消")) } },
+        confirmButton = { Button({ confirm = false; vm.startUpscale(cost) }, enabled = ready) { Text(localized("确认上传")) } })
 }

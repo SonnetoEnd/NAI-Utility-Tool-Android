@@ -52,6 +52,9 @@ internal fun checkRange(code: Int, contentRange: String?, from: Long, size: Long
 
 internal class PixaiFiles(private val context: Context, private val scope: CoroutineScope,
                           private val client: OkHttpClient = downloadClient) {
+    val custom = ExternalOnnx(context, scope, true)
+    val configured get() = if (custom.enabled) custom.ready else tree != null
+    val displayName get() = if (custom.enabled) "自定义 ONNX 反推" else "PixAI Tagger v0.9"
     private val resolver = context.contentResolver
     private val prefs = context.getSharedPreferences("pixai",0)
     private val read = Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -173,7 +176,8 @@ internal class PixaiFiles(private val context: Context, private val scope: Corou
     }
     private fun release(uri: Uri) {
         if (uri.scheme=="file") return
-        if (context.getSharedPreferences("destination",0).getString("tree",null) != uri.toString())
+        if (context.getSharedPreferences("destination",0).getString("tree",null) != uri.toString() &&
+            !context.usesCustomOnnxTree(uri))
             runCatching { resolver.releasePersistableUriPermission(uri,read or write) }
     }
     fun configure(folder: Uri, download: Boolean) {

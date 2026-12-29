@@ -47,6 +47,6 @@ if ($Release) {
     $sha = (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash.ToLowerInvariant()
     "$sha  $(Split-Path -Leaf $out)" | Set-Content -Encoding ASCII -LiteralPath "$out.sha256"
 }
-foreach ($image in 'home','quota','advanced','edit','style','style-custom','normalize','shortcuts','automation','running','upscale','album','settings','inspect','tagger') {
+foreach ($image in 'home','quota','advanced','edit','style','style-custom','normalize','shortcuts','automation','running','upscale','album','settings','inspect','tagger','tools','redraw','post') {
     Copy-Item -LiteralPath "app/build/$image.png" -Destination "dist/$image.png" -Force
 }

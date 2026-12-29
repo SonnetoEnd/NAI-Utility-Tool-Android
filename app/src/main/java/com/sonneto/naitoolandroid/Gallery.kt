@@ -49,7 +49,7 @@ internal fun Record.day() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefau
     var exporting by rememberSaveable { mutableStateOf<String?>(null) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val uri = result.data?.data
-        val record = vm.history.find { it.image == exporting }
+        val record = vm.viewable.find { it.image == exporting }
         exporting = null
         if (uri != null && record != null) vm.export(record, uri)
     }
@@ -59,44 +59,54 @@ internal fun Record.day() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefau
     val row = rememberLazyListState()
     var shown by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(vm.lastGenerated) {
-        if (vm.lastGenerated != null && shown != vm.lastGenerated) {
+        if (vm.preferences.autoScroll && vm.lastGenerated != null && shown != vm.lastGenerated) {
             shown = vm.lastGenerated
             day = null
             row.scrollToItem(0)
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (vm.temporary.isNotEmpty()) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Hint("隐私预览 · ${vm.temporary.size} 张未保存", Modifier.weight(1f))
+            TextButton({ vm.selected = vm.temporary.first(); full = true }) { Text(localized("查看临时图片")) }
+        }
         Box(Modifier.fillMaxWidth().clip(shape).background(colors.surfaceContainer), contentAlignment = Alignment.Center) {
-            if (selected == null) {
+            val frame = vm.previewBytes
+            if (frame != null) {
+                AsyncImage(frame, localized("实时生成预览"), Modifier.fillMaxWidth().heightIn(min = 190.dp, max = 460.dp)
+                    .aspectRatio(vm.options.width.toFloat() / vm.options.height))
+                Text(localized("中间预览"), Modifier.align(Alignment.TopStart).padding(8.dp)
+                    .background(Color(0xB017162B), fieldShape).padding(8.dp), color = Color.White)
+            } else if (selected == null) {
                 Landscape()
             } else {
-                AsyncImage(vm.library.image(selected), "生成预览", Modifier.fillMaxWidth().heightIn(min = 190.dp, max = 460.dp)
+                AsyncImage(vm.library.image(selected), localized("生成预览"), Modifier.fillMaxWidth().heightIn(min = 190.dp, max = 460.dp)
                     .aspectRatio(selected.width.toFloat() / selected.height)
                     .combinedClickable(onClick = { full = true }, onLongClick = { actions = selected }))
                 FilledTonalIconButton({ actions = selected }, Modifier.align(Alignment.TopStart).padding(8.dp)) {
-                    Icon(Icons.Rounded.MoreHoriz, "图片操作")
+                    Icon(Icons.Rounded.MoreHoriz, localized("图片操作"))
                 }
                 FavoriteButton(vm, selected, Modifier.align(Alignment.BottomEnd).padding(6.dp))
                 FilledTonalIconButton({ full = true }, Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                    Icon(Icons.Rounded.Fullscreen, "放大")
+                    Icon(Icons.Rounded.Fullscreen, localized("放大"))
                 }
             }
-            if (vm.working && !vm.upscale.running && vm.autoProgress?.waitUntil == null) {
+            if (frame == null && vm.preferences.showSpinner && vm.working && !vm.upscale.running && vm.autoProgress?.waitUntil == null) {
                 Row(Modifier.background(Color(0xCC17162B), RoundedCornerShape(40.dp)).padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
-                    Text(if (vm.autoProgress?.upscaling != null) "   正在超分…" else "   正在生成图片…", color = Color.White, fontSize = 14.sp)
+                    Text(if (vm.autoProgress?.upscaling != null) localized("   正在超分…") else localized("   正在生成图片…"), color = Color.White, fontSize = 14.sp)
                 }
             }
         }
-        if (selected != null) {
+        if (selected != null && vm.previewBytes == null) {
             val o = selected.options
             Row(Modifier.fillMaxWidth().padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("${selected.width} × ${selected.height}", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     Hint(selected.enlargedBy ?: "种子 ${o.seed}")
                 }
-                TextButton({ vm.update(selected.forReuse(vm.activeStyle != null)); vm.notices.trySend("已载入提示词和生成参数") }) { Text("复用参数") }
+                TextButton({ vm.update(selected.forReuse(vm.activeStyle != null)); vm.notices.trySend("已载入提示词和生成参数") }) { Text(localized("复用参数")) }
                 IconButton({
                     exporting = selected.image
                     runCatching {
@@ -106,13 +116,13 @@ internal fun Record.day() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefau
                             putExtra(android.content.Intent.EXTRA_TITLE, selected.outputName())
                         })
                     }.onFailure { vm.notices.trySend("无法打开系统文件选择器") }
-                }) { Icon(Icons.Rounded.FileDownload, "导出图片") }
-                IconButton({ delete = selected }) { Icon(Icons.Rounded.DeleteOutline, "删除记录") }
+                }) { Icon(Icons.Rounded.FileDownload, localized("导出图片")) }
+                IconButton({ delete = selected }) { Icon(Icons.Rounded.DeleteOutline, localized("删除记录")) }
             }
         }
         Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Rounded.History, null, Modifier.size(19.dp), tint = colors.onSurfaceVariant)
-            Text("  历史记录", fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            Text(localized("  历史记录"), fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.weight(1f))
             if (vm.history.isNotEmpty()) Box {
                 TextButton({ dates = true }) {
@@ -121,7 +131,7 @@ internal fun Record.day() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefau
                     Icon(Icons.Rounded.ExpandMore, null, Modifier.size(16.dp))
                 }
                 DropdownMenu(dates, { dates = false }) {
-                    DropdownMenuItem(text = { Text("全部日期") }, onClick = { day = null; dates = false })
+                    DropdownMenuItem(text = { Text(localized("全部日期")) }, onClick = { day = null; dates = false })
                     vm.history.map { it.day() }.distinct().forEach { date ->
                         DropdownMenuItem(text = { Text(date.toString()) }, onClick = {
                             day = date.toString()
@@ -134,10 +144,10 @@ internal fun Record.day() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefau
             TextButton(openAlbum, contentPadding = PaddingValues(horizontal = 8.dp)) {
                 Icon(Icons.Rounded.PhotoLibrary, null, Modifier.size(18.dp))
                 Spacer(Modifier.width(5.dp))
-                Text("图库")
+                Text(localized("图库"))
             }
         }
-        if (vm.history.isEmpty()) Hint("暂无历史记录")
+        if (vm.history.isEmpty()) Hint(localized("暂无历史记录"))
         if (history.isNotEmpty()) LazyRow(state = row, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(history, key = { it.image }) {
                 val record = it
@@ -147,21 +157,21 @@ internal fun Record.day() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefau
                         .padding(4.dp).clip(RoundedCornerShape(11.dp))
                         .combinedClickable(onClick = { vm.selected = record }, onLongClick = { actions = record }),
                         contentScale = ContentScale.Crop)
-                    if (record.image in vm.preferences.favorites) Icon(Icons.Rounded.Favorite, "已收藏", Modifier
+                    if (record.image in vm.preferences.favorites) Icon(Icons.Rounded.Favorite, localized("已收藏"), Modifier
                         .align(Alignment.TopEnd).padding(7.dp).background(Color.Black.copy(.55f),fieldShape)
                         .padding(3.dp).size(15.dp), tint = Color.White)
                 }
             }
-        } else if (day != null) Hint("这一天没有历史记录")
+        } else if (day != null) Hint(localized("这一天没有历史记录"))
     }
     delete?.let { record ->
-        AlertDialog({ delete = null }, title = { Text("删除这张图片？") }, text = { Text("将同时移除本机历史记录，已导出的文件会保留。") },
-            confirmButton = { TextButton({ vm.delete(record); delete = null; day = null }) { Text("删除", color = colors.error) } },
-            dismissButton = { TextButton({ delete = null }) { Text("取消") } })
+        AlertDialog({ delete = null }, title = { Text(localized("删除这张图片？")) }, text = { Text(localized("将同时移除本机历史记录，已导出的文件会保留。")) },
+            confirmButton = { TextButton({ vm.delete(record); delete = null; day = null }) { Text(localized("删除"), color = colors.error) } },
+            dismissButton = { TextButton({ delete = null }) { Text(localized("取消")) } })
     }
     if (full && selected == null) LaunchedEffect(Unit) { full = false }
     if (full && selected != null) {
-        val pages = remember { if (selected in history) history else vm.history }
+        val pages = remember { if (selected.temporary) vm.temporary else if (selected in history) history else vm.history }
         PhotoViewer(vm, pages, selected, { full = false }) { full = false; actions = it }
     }
 }
@@ -197,8 +207,8 @@ internal fun Record.day() = Instant.ofEpochMilli(date).atZone(ZoneId.systemDefau
             drawLine(Color.White,star-Offset(4.dp.toPx(),0f), star+Offset(4.dp.toPx(),0f),1.dp.toPx())
         }
         Column(Modifier.align(Alignment.CenterStart).padding(start = 22.dp)) {
-            Text("图片预览", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Text("生成后在这里查看", color = Color(0xFFE6E2FF), fontSize = 13.sp)
+            Text(localized("图片预览"), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(localized("生成后在这里查看"), color = Color(0xFFE6E2FF), fontSize = 13.sp)
         }
     }
 }

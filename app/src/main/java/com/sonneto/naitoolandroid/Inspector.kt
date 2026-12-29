@@ -9,7 +9,8 @@ import kotlinx.coroutines.*
 import java.io.File
 import java.io.InputStream
 
-internal data class Inspected(val file: File,val width: Int,val height: Int,val info: NaiData?,val description: String)
+internal data class Inspected(val file: File,val width: Int,val height: Int,val info: NaiData?,val description: String,
+                              val webUi: String? = null, val png: Boolean = false, val comment: String? = null)
 
 internal fun inspectMetadata(file: File): Inspected {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds=true }
@@ -28,7 +29,12 @@ internal fun inspectMetadata(file: File): Inspected {
         }
     }.getOrDefault(emptyMap())
     val direct = NaiData.read(fields)
-    if (direct != null) return Inspected(file,w,h,direct,"NovelAI · " + if (png) "PNG 文本" else "EXIF")
+    if (direct != null) return Inspected(file,w,h,direct,"NovelAI · " + if (png) "PNG 文本" else "EXIF",
+        png = png, comment = fields["Comment"])
+    val webUi = fields["parameters"]
+    if (!webUi.isNullOrBlank()) webUiData(webUi)?.let {
+        return Inspected(file,w,h,it,"SD WebUI · parameters",webUi,png,fields["Comment"])
+    }
     if (png && w.toLong()*h in 152..24000000L) {
         val hidden = runCatching {
             val bitmap = requireNotNull(BitmapFactory.decodeFile(file.path))
@@ -43,21 +49,22 @@ internal fun inspectMetadata(file: File): Inspected {
                 }
             } finally { bitmap.recycle() }
         }.getOrNull()
-        if (hidden != null) return Inspected(file,w,h,hidden,"NovelAI · 透明通道")
+        if (hidden != null) return Inspected(file,w,h,hidden,"NovelAI · 透明通道",png = true, comment = hidden.raw)
     }
     val reason = when {
         png && w.toLong()*h>24000000L -> "图片过大，已跳过透明通道检查"
         fields.isNotEmpty() -> "未识别到有效的 NovelAI 参数"
         else -> "未找到生成元数据"
     }
-    return Inspected(file,w,h,null,reason)
+    return Inspected(file,w,h,null,reason,webUi,png,fields["Comment"])
 }
 
 internal class Inspector(private val context: Context, private val scope: CoroutineScope, private val preferences: Preferences) {
     val models = PixaiFiles(context,scope)
     private val prefs = context.getSharedPreferences("tag-settings",0)
     var filter by mutableStateOf(TagFilter(prefs.getInt("general",70),prefs.getInt("character",90),
-        prefs.getBoolean("characters",true),prefs.getBoolean("series",false),prefs.getBoolean("spaces",true)))
+        prefs.getBoolean("characters",true),prefs.getBoolean("series",false),prefs.getBoolean("spaces",true),
+        prefs.getBoolean("rating",false)))
         private set
     var visible by mutableStateOf(false)
     var image by mutableStateOf<Inspected?>(null)
@@ -80,7 +87,7 @@ internal class Inspector(private val context: Context, private val scope: Corout
         filter = f
         prefs.edit().putInt("general",f.general).putInt("character",f.character)
             .putBoolean("characters",f.includeCharacters).putBoolean("series",f.includeSeries)
-            .putBoolean("spaces",f.spaces).apply()
+            .putBoolean("spaces",f.spaces).putBoolean("rating",f.includeRating).apply()
     }
     fun open(file: File? = null) {
         visible = true
@@ -129,7 +136,7 @@ internal class Inspector(private val context: Context, private val scope: Corout
     }
     fun runTagger() {
         val source = image ?: return
-        if (busy || models.busy || models.tree==null) return
+        if (busy || models.busy || models.custom.busy || !models.configured) return
         error=""
         status="正在准备推理…"
         scope.launch {

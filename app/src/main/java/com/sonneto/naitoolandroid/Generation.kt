@@ -41,7 +41,8 @@ data class Options(
     val variety: Boolean = false, val steps: Int = 28, val scale: Int = 30, val rescale: Int = 0,
     val quality: Boolean = true, val uc: Int = 0, val sampler: String = "k_euler_ancestral",
     val schedule: String = "karras", val transparent: Boolean = true, val straight: Boolean = false,
-    val sm: Boolean = false, val roles: List<Role> = emptyList(), val refs: List<Reference> = emptyList()
+    val sm: Boolean = false, val roles: List<Role> = emptyList(), val refs: List<Reference> = emptyList(),
+    val stylePrompt: String = ""
 ) {
     val v5 get() = model in models.take(2)
     val v45 get() = model in models.slice(2..3)
@@ -56,17 +57,21 @@ data class Options(
         return if (sampler in next.samplers) next else next.copy(sampler = next.samplers.first())
     }
     fun resolved() = copy(seed = seed.toBigIntegerOrNull()?.takeUnless { it.signum() == 0 }?.toString() ?: randomSeed())
-    val baseCost: Int get() {
+    val baseCost: Int get() = baseCostAt(1.0)
+    fun baseCostAt(strength: Double): Int {
         val base = ceil(width * height * (2.951823174884865e-6 + 5.753298233447344e-7 * steps))
-        return ceil(base * when { v5 -> 1.5; v3 && sm -> 1.2; else -> 1.0 }).toInt().coerceAtLeast(2)
+        val factor = when { v5 -> 1.5; v3 && sm -> 1.2; else -> 1.0 }
+        return ceil(base * factor * strength.coerceIn(0.0, 1.0)).toInt().coerceAtLeast(2)
     }
-    fun validate() {
-        require(width == snap(width) && height == snap(height)) { "宽高须为 64 的倍数" }
+    fun validate(strength: Double = 1.0, enhance: Boolean = false) {
+        if (enhance) require(width > 0 && height > 0 && width.toLong() * height <= 3145728) { "增强尺寸超过 3,145,728 像素" }
+        else require(width == snap(width) && height == snap(height)) { "宽高须为 64 的倍数" }
+        require(strength in 0.0..1.0) { "请检查重绘强度" }
         require(steps in 1..50 && scale in 0..100 && rescale in 0..100 && uc in 0..2) { "请检查高级参数" }
         require(model in models && sampler in samplers && schedule in schedules) { "模型或采样设置不兼容" }
         require(activeRoles.size <= maxRoles) { "当前模型最多支持 $maxRoles 个角色，请停用多余角色" }
         require(activeRefs.size <= 16) { "最多支持 16 张精确参考图" }
-        require(baseCost <= 140) { "基础消耗超过 140 点，请降低尺寸或步数" }
+        require(baseCostAt(strength) <= 140) { "基础消耗超过 140 点，请降低尺寸或步数" }
     }
 }
 
@@ -76,9 +81,9 @@ data class Balance(val points: Long?, val percent: Int?, val tier: Int = 0,
     val opus get() = active && tier >= 3 && (expires == null || expires > System.currentTimeMillis())
     val recoveryMinutes get() = if (percent != null && nextPercent != null && percent < 100)
         ((100 - percent) * nextPercent.coerceAtLeast(0) + 59) / 60 else null
-    fun cost(o: Options): Int {
+    fun cost(o: Options, strength: Double = 1.0, extra: Int = 0): Int {
         val free = opus && o.steps <= 28 && o.width * o.height <= 1048576 && !(o.v5 && overdrawn)
-        return (if (free) 0 else o.baseCost) + o.activeRefs.size * 5
+        return (if (free) 0 else o.baseCostAt(strength)) + o.activeRefs.size * 5 + extra
     }
     companion object {
         fun parse(body: String): Balance {
@@ -103,12 +108,19 @@ data class Balance(val points: Long?, val percent: Int?, val tier: Int = 0,
     }
 }
 
+private val roleCount = Regex("""\b1(girl|boy|other)\b""", RegexOption.IGNORE_CASE)
+
+internal fun Options.cleanRoleTags() = copy(roles = roles.map {
+    if (it.enabled) it.copy(positive = it.positive.replace(roleCount, "$1"),
+        negative = it.negative.replace(roleCount, "$1")) else it
+})
+
 private fun String.merge(suffix: String): String = if (suffix.isBlank()) this else
     "$this,$suffix".split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { it.lowercase() }.joinToString(", ")
 
 // Reference images are written separately so a batch of 16 never lives in memory as JSON.
-fun Options.payload(): JsonObject {
-    validate()
+fun Options.payload(strength: Double = 1.0, enhance: Boolean = false): JsonObject {
+    validate(strength, enhance)
     val tags = promptTags[model]
     val prompt = positive.merge(if (quality) tags?.get(0).orEmpty() else "")
     val neg = negative.merge(tags?.getOrNull(uc + 1).orEmpty())

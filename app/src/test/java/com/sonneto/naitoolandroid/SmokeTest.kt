@@ -17,7 +17,26 @@ import androidx.activity.ComponentActivity
 @Config(sdk = [34], qualifiers = "zh-rCN-w393dp-h852dp-normal-long-notround-night-xxhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SmokeTest {
-    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+    // Headless model tests may have changed mutableStateOf without an active frame clock.
+    // Publish outstanding writes before the next Robolectric activity installs its recomposer.
+    @get:Rule(order = 0) val snapshots = object : org.junit.rules.TestWatcher() {
+        private var observer: androidx.compose.runtime.snapshots.ObserverHandle? = null
+        override fun starting(description: org.junit.runner.Description) {
+            val handler = android.os.Handler(android.os.Looper.getMainLooper())
+            val pending = java.util.concurrent.atomic.AtomicBoolean()
+            observer = androidx.compose.runtime.snapshots.Snapshot.registerGlobalWriteObserver {
+                if (pending.compareAndSet(false, true)) handler.post {
+                    pending.set(false)
+                    androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+                }
+            }
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        }
+        override fun finished(description: org.junit.runner.Description) {
+            observer?.dispose()
+        }
+    }
+    @get:Rule(order = 1) val compose = createAndroidComposeRule<ComponentActivity>()
 
     private fun awaitReady(vm: Studio) {
         compose.waitUntil(15000) {
@@ -28,7 +47,7 @@ class SmokeTest {
     }
 
     private fun capture(tag: String, sheet: String? = null) {
-        val overlay = sheet?.let { (compose.onNodeWithText(it).fetchSemanticsNode().root as ViewRootForTest).view.rootView }
+        val overlay = sheet?.let { (compose.onAllNodesWithText(it).onLast().fetchSemanticsNode().root as ViewRootForTest).view.rootView }
         val bitmap = compose.runOnIdle {
             val view = compose.activity.window.decorView
             Bitmap.createBitmap(view.width,view.height,Bitmap.Config.ARGB_8888).also { val canvas = android.graphics.Canvas(it)
@@ -103,11 +122,11 @@ class SmokeTest {
         waitForIdle()
         check(Preferences(app).let { it.taggerGpu && it.unloadModels })
         onNodeWithText("桌面壁纸取色").performScrollTo().performClick()
-        onNodeWithText("暗色").performClick()
+        onNodeWithText("暗色").performScrollTo().performClick()
         waitForIdle()
         check(Preferences(app).let { it.dynamic && it.appearance == Appearance.DARK })
-        onNodeWithText("跟随系统").performClick()
-        onNodeWithContentDescription("关闭").performClick()
+        onNodeWithText("跟随系统").performScrollTo().performClick()
+        onNodeWithContentDescription("关闭").performScrollTo().performClick()
         onNodeWithContentDescription("全屏浏览").performClick()
         onNodeWithContentDescription("退出预览").performClick()
         onNodeWithContentDescription("图片操作").performClick()
@@ -269,6 +288,38 @@ class SmokeTest {
         onNodeWithText("允许透明背景").performScrollTo().performClick()
         waitForIdle()
         check(!vm.options.transparent)
+    }
+
+    @Test fun toolsRouteToEditingAndImageWorkspaces(): Unit = with(compose) {
+        val vm = Studio(activity.application)
+        setContent { StudioTheme(vm.preferences) { Generator(vm) } }
+        awaitReady(vm)
+        onNodeWithContentDescription("单独编辑风格").performScrollTo().performClick()
+        onNodeWithText("风格提示词").performScrollTo().performTextInput("lineart")
+        waitForIdle()
+        check(vm.options.stylePrompt == "lineart")
+        onNodeWithContentDescription("合并风格到正面").performScrollTo().performClick()
+        waitForIdle()
+        check(vm.options.positive == "lineart" && vm.options.stylePrompt.isEmpty())
+        onNodeWithText("工具").performClick()
+        onNodeWithText("氛围迁移 · Vibe").assertExists()
+        onNodeWithText("提示词辅助生成").assertExists()
+        capture("tools","工具")
+        onNodeWithText("重绘与增强").performScrollTo().performClick()
+        onNodeWithContentDescription("返回").assertIsDisplayed()
+        check(vm.redraw.visible)
+        capture("redraw")
+        onNodeWithContentDescription("返回").performClick()
+        onNodeWithText("工具").performClick()
+        onNodeWithText("后期").performScrollTo().performClick()
+        onNodeWithContentDescription("返回生成").assertIsDisplayed()
+        check(vm.post.visible)
+        capture("post")
+        onNodeWithContentDescription("返回生成").performClick()
+        onNodeWithText("工具").performClick()
+        onNodeWithText("通配符词库").performScrollTo().performClick()
+        onNodeWithText("导入 TXT").assertExists()
+        check(vm.history.isEmpty() && !vm.working)
     }
 
     @Test fun generateAndReopen(): Unit = with(compose) {
@@ -443,7 +494,9 @@ class SmokeTest {
         check(vm.options.negative.isEmpty() && vm.options.positive.isEmpty())
         onNodeWithContentDescription("关闭持续抽卡").performClick()
         waitForIdle()
-        check(vm.activeStyle == null && Studio(activity.application).activeStyle == null)
+        val afterDisable = Studio(activity.application)
+        awaitReady(afterDisable)
+        check(vm.activeStyle == null && afterDisable.activeStyle == null)
         onNodeWithContentDescription("编辑").performClick()
         onNodeWithText("快捷提示词").performClick()
         onNode(hasSetTextAction() and hasText("简写")).performTextInput("sky")
@@ -452,7 +505,9 @@ class SmokeTest {
         onNodeWithText("保存").performScrollTo().performClick()
         waitForIdle()
         val expected = listOf(Shortcut("sky","blue sky, clouds"))
-        check(vm.shortcuts == expected && Studio(activity.application).shortcuts == expected)
+        val afterSave = Studio(activity.application)
+        awaitReady(afterSave)
+        check(vm.shortcuts == expected && afterSave.shortcuts == expected)
     }
 
     @Test fun customStyleEditor(): Unit = with(compose) {
@@ -490,6 +545,7 @@ class SmokeTest {
         onNodeWithText("开启持续抽卡").performScrollTo().performClick()
         waitForIdle()
         val restored = Studio(activity.application)
+        awaitReady(restored)
         check(restored.activeStyle == StyleSource.CUSTOM)
         check(restored.customStyleSettings == StyleSettings(3, 0, true, 75, 125, names,
             artistWeights = mapOf("whate=3r" to ArtistWeight(110,110), "shirasu uni" to ArtistWeight(30,55))))

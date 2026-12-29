@@ -19,6 +19,34 @@ enum class Appearance(val title: String) {
 
 class Preferences(context: Context) {
     private val store = context.getSharedPreferences("preferences", 0)
+    private inner class Flag(private val key: String, default: Boolean) {
+        private var value by mutableStateOf(store.getBoolean(key, default))
+        operator fun getValue(owner: Preferences, property: kotlin.reflect.KProperty<*>) = value
+        operator fun setValue(owner: Preferences, property: kotlin.reflect.KProperty<*>, next: Boolean) {
+            value = next
+            store.edit().putBoolean(key, next).apply()
+        }
+    }
+    var autoComplete by Flag("autoComplete", true)
+    var weightHighlight by Flag("weightHighlight", true)
+    var wildcardsEnabled by Flag("wildcardsEnabled", true)
+    var explicitWildcards by Flag("explicitWildcards", true)
+    var stripRoleCounts by Flag("stripRoleCounts", true)
+    var streaming by Flag("streaming", false)
+    var autoScroll by Flag("autoScroll", true)
+    var showSpinner by Flag("showSpinner", true)
+    var privateResults by Flag("privateResults", false)
+    var cleanImages by Flag("cleanImages", false)
+    var rememberDraft by Flag("rememberDraft", true)
+    var recycleImages by Flag("recycleImages", true)
+    var protectNew by Flag("protectNew", false)
+    var freezeFavorites by Flag("freezeFavorites", false)
+    var routing by mutableStateOf(Routing.entries.find { it.name == store.getString("routing", null) } ?: Routing.SMART)
+        private set
+    fun route(mode: Routing) {
+        routing = mode
+        store.edit().putString("routing", mode.name).apply()
+    }
     var rootPanel by mutableStateOf(store.getBoolean("rootPanel", false))
         private set
     var shadeGuard by mutableStateOf(store.getBoolean("shadeGuard", true))
@@ -131,7 +159,7 @@ class OutputFolder(private val context: Context, private val scope: CoroutineSco
     } ?: true
 
     private fun releaseFolder(uri: Uri) {
-        if (context.getSharedPreferences("pixai",0).getString("tree",null) != uri.toString())
+        if (context.getSharedPreferences("pixai",0).getString("tree",null) != uri.toString() && !context.usesCustomOnnxTree(uri))
             runCatching { resolver.releasePersistableUriPermission(uri,flags) }
     }
 

@@ -17,13 +17,26 @@ data class AutomationSettings(
     val retries: Map<Int, Int> = defaultRetries,
     val upscale: Boolean = false,
     val fastUpscale: Boolean = false,
-    val upscaleTenths: Int = 20
+    val upscaleTenths: Int = 20,
+    val randomSize: Boolean = false,
+    val sizePresets: List<String> = listOf("1024x1024", "1216x832", "832x1216"),
+    val randomPrompt: Boolean = false,
+    val styleOverride: StyleSettings? = null,
+    val presetName: String = "",
+    val postPreset: String = "",
+    val randomVibe: Boolean = false
 ) {
     fun validate() {
         require(upscaleTenths in 10..40) { "超分倍率应为 1.0–4.0" }
         require(minMs in 500..3600000 && maxMs in minMs..3600000) { "等待时间应为 0.5–3600 秒，最大值不能小于最小值" }
         require(limit in 0..100000) { "请求次数应为 0–100000" }
         require(retries.values.all { it in -1..100000 }) { "重试次数应为 -1–100000" }
+        require(sizePresets.distinct().size == sizePresets.size) { "候选尺寸重复" }
+        sizePresets.forEach { automationSize(it) }
+        styleOverride?.let {
+            require(it.count in 1..10 && it.minimum >= 0) { "请检查风格词数量与最低出现次数" }
+            require(!it.weighted || it.low <= it.high) { "请检查风格词权重范围" }
+        }
     }
 
     fun nextDelay(random: Random = Random.Default) = random.nextLong(minMs, maxMs + 1)
@@ -51,7 +64,9 @@ data class AutoProgress(
 data class AutoResult(val state: AutoProgress, val error: Exception? = null)
 
 // A stop interrupts the timer immediately. Once the POST is committed, finish saving its image.
-class AutomationRun(val settings: AutomationSettings) {
+class AutomationRun(val settings: AutomationSettings, shortcuts: List<Shortcut> = emptyList()) {
+    // Freeze the pool for this run. Editing shortcuts must not silently change a paid batch.
+    val shortcuts = shortcuts.filter { it.text.isNotBlank() }
     private val stopped = CompletableDeferred<Unit>()
     private var previousStatus: Int? = null
     private var consecutive = 0

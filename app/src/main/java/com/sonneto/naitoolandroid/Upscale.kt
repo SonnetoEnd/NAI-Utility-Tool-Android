@@ -62,6 +62,7 @@ internal fun decodeSource(file: File, mutable: Boolean = false): Bitmap =
     }
 
 class UpscaleState(private val app: Application, private val scope: CoroutineScope) {
+    internal val custom = ExternalOnnx(app, scope, false)
     private val prefs = app.getSharedPreferences("upscale", 0)
     private val dir = File(app.filesDir, "upscale").apply { mkdirs() }
     var visible by mutableStateOf(false)
@@ -80,10 +81,13 @@ class UpscaleState(private val app: Application, private val scope: CoroutineSco
     var showResult by mutableStateOf(false)
     var cancelling by mutableStateOf(false)
     @Volatile private var cancelled = false
-    val busy get() = running || loading
+    val busy get() = running || loading || custom.busy
     val target get() = input?.size?.scaled(if (official) 20 else scale)
-    val modelName get() = if (fast) "AnimeVideo v3" else "Anime6B"
-    val sizeWarning: String? get() = input?.let { sizeLimit(it.size, requireNotNull(target), official) }
+    val modelName get() = if (custom.enabled) custom.name else if (fast) "AnimeVideo v3" else "Anime6B"
+    val sizeWarning: String? get() = input?.let {
+        if (!official && custom.enabled && !custom.ready) "请选择 ONNX 超分模型目录"
+        else sizeLimit(it.size, requireNotNull(target), official)
+    }
 
     fun rememberOptions() {
         prefs.edit().putBoolean("official", official).putBoolean("fast", fast)
@@ -208,6 +212,11 @@ class UpscaleState(private val app: Application, private val scope: CoroutineSco
                     }
                 }
                 "NovelAI"
+            } else if (custom.enabled) {
+                LocalModels.externalUpscale(app, custom, src, dest, file, { cancelled }) { status, fraction ->
+                    message = status
+                    progress = fraction
+                }
             } else {
                 val engine = LocalUpscaler(app, fast, cpu, { cancelled }) { status, fraction ->
                     message = status

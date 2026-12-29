@@ -42,7 +42,7 @@ internal enum class Reuse {
     var stripped by rememberSaveable { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { response ->
         val target = response.data?.data
-        val source = vm.history.find { it.image == exporting }
+        val source = vm.viewable.find { it.image == exporting }
         if (target != null && source != null) vm.export(source, target, stripped)
         exporting = null
     }
@@ -94,11 +94,11 @@ internal enum class Reuse {
         }.onFailure { vm.notices.trySend("无法复制或分享此图片") }
     }
     when (panel) {
-        "delete" -> AlertDialog(close, title = { Text("删除这张图片？") },
-            text = { Text("将移除应用图库和历史记录中的图片。自定义目录和已导出的副本会保留。") },
-            dismissButton = { TextButton(close) { Text("取消") } },
-            confirmButton = { TextButton({ vm.delete(record); close() }) { Text("删除", color = colors.error) } })
-        "info" -> Sheet("图片信息", close) {
+        "delete" -> AlertDialog(close, title = { Text(localized("删除这张图片？")) },
+            text = { Text(localized("将移除应用图库和历史记录中的图片。自定义目录和已导出的副本会保留。")) },
+            dismissButton = { TextButton(close) { Text(localized("取消")) } },
+            confirmButton = { TextButton({ vm.delete(record); close() }) { Text(localized("删除"), color = colors.error) } })
+        "info" -> Sheet(localized("图片信息"), close) {
             Section {
                 SelectionContainer {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -109,9 +109,9 @@ internal enum class Reuse {
                         Text("${o.sampler}  ·  ${o.schedule}" + if (o.variety) "  ·  Variety+" else "")
                         Text("质量词  ${if (o.quality) "开启" else "关闭"}  ·  负面质量词  ${negativeModes.getOrNull(o.uc) ?: "—"}")
                         if (o.v5) Text("透明背景  ${if (o.transparent) "允许" else "关闭"}  ·  直线 Alpha 遮罩  ${if (o.straight) "开启" else "关闭"}")
-                        Hint("正面提示词")
+                        Hint(localized("正面提示词"))
                         Text(o.positive.ifBlank { "—" })
-                        Hint("负面提示词")
+                        Hint(localized("负面提示词"))
                         Text(o.negative.ifBlank { "—" })
                         o.roles.forEachIndexed { index, role ->
                             Hint("角色 ${index+1}" + if (role.custom) "  ·  位置 ${role.x}%, ${role.y}%" else "")
@@ -122,9 +122,9 @@ internal enum class Reuse {
                     }
                 }
             }
-            OutlinedButton({ panel = "menu" }, Modifier.fillMaxWidth()) { Text("返回图片操作") }
+            OutlinedButton({ panel = "menu" }, Modifier.fillMaxWidth()) { Text(localized("返回图片操作")) }
         }
-        else -> Sheet("图片操作", close) {
+        else -> Sheet(localized("图片操作"), close) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AsyncImage(vm.library.image(record), null, Modifier.size(64.dp).clip(fieldShape), contentScale = ContentScale.Crop)
                 Column(Modifier.weight(1f)) {
@@ -135,28 +135,40 @@ internal enum class Reuse {
                 FavoriteButton(vm,record)
             }
             MenuGroup {
-                if (view != null) MenuItem(Icons.Rounded.Fullscreen, "全屏浏览") { close(); view(record) }
-                MenuItem(Icons.Rounded.ImageSearch, "检视", !vm.inspector.busy) {
+                if (view != null) MenuItem(Icons.Rounded.Fullscreen, localized("全屏浏览")) { close(); view(record) }
+                MenuItem(Icons.Rounded.ImageSearch, localized("检视"), !vm.inspector.busy) {
                     close()
                     vm.inspector.open(vm.library.image(record))
                 }
-                MenuItem(Icons.Rounded.Info, "图片信息") { panel = "info" }
-                MenuItem(Icons.Rounded.ZoomOutMap, "发送到超分", !vm.upscale.busy) {
+                MenuItem(Icons.Rounded.Info, localized("图片信息")) { panel = "info" }
+                MenuItem(Icons.Rounded.Brush, localized("发送到重绘"), !vm.working) {
+                    close()
+                    vm.redraw.open(vm.library.image(record))
+                }
+                MenuItem(Icons.Rounded.AutoAwesome, localized("增强 · Enhance"), !vm.working) {
+                    close()
+                    vm.redraw.openEnhance(vm.library.image(record))
+                }
+                MenuItem(Icons.Rounded.Palette, localized("发送到后期"), !vm.post.busy) {
+                    close()
+                    vm.post.open(vm.library.image(record))
+                }
+                MenuItem(Icons.Rounded.ZoomOutMap, localized("发送到超分"), !vm.upscale.busy) {
                     close()
                     vm.upscale.open(vm.library.image(record))
                 }
             }
             MenuGroup {
-                MenuItem(Icons.Rounded.Tune,"使用全部参数") { use(Reuse.ALL) }
-                MenuItem(Icons.Rounded.Restore,"使用参数（保留当前种子）") { use(Reuse.KEEP_SEED) }
-                MenuItem(Icons.Rounded.Casino,"仅使用种子", detail = o.seed) { use(Reuse.SEED) }
+                MenuItem(Icons.Rounded.Tune,localized("使用全部参数")) { use(Reuse.ALL) }
+                MenuItem(Icons.Rounded.Restore,localized("使用参数（保留当前种子）")) { use(Reuse.KEEP_SEED) }
+                MenuItem(Icons.Rounded.Casino,localized("仅使用种子"), detail = o.seed) { use(Reuse.SEED) }
             }
             MenuGroup {
-                MenuItem(Icons.Rounded.ContentCopy,"复制图片") { send(true) }
-                MenuItem(Icons.Rounded.Share,"分享图片") { send(false) }
-                MenuItem(Icons.Rounded.FileDownload,"另存为") { save(false) }
-                MenuItem(Icons.Rounded.Image,"另存为无元数据 PNG") { save(true) }
-                MenuItem(Icons.Rounded.DeleteOutline,"删除图片", danger = true) { panel = "delete" }
+                MenuItem(Icons.Rounded.ContentCopy,localized("复制图片")) { send(true) }
+                MenuItem(Icons.Rounded.Share,localized("分享图片")) { send(false) }
+                MenuItem(Icons.Rounded.FileDownload,localized("另存为")) { save(false) }
+                MenuItem(Icons.Rounded.Image,localized("另存为无元数据 PNG")) { save(true) }
+                MenuItem(Icons.Rounded.DeleteOutline,localized("删除图片"), danger = true) { panel = "delete" }
             }
         }
     }

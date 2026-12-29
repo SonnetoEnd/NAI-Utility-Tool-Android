@@ -66,11 +66,20 @@ internal object LocalModels {
                         progress: (String)->Unit): TagResult = withContext(Dispatchers.IO) {
         gate.withLock {
             dropSr()
-            val gpu=prefs.taggerGpu
+            val custom = files.custom.enabled
+            val gpu=prefs.taggerGpu && !custom
             val keep=!prefs.unloadModels
             var success=false
             try {
                 progress("正在校验模型和标签表…")
+                if (custom) return@withLock files.custom.useModel(coroutineContext.job) { fd, labels, hash ->
+                    progress("ONNX Runtime · CPU 正在反推…")
+                    val scores = service(context).classifyExternal(fd, hash, image.absolutePath, labels.size, keep)
+                    require(scores.size == labels.size) { "模型与标签表不匹配" }
+                    val result = labels.mapIndexed { i, t -> Prediction(t, scores[i]) }.sortedByDescending { it.score }
+                    success = true
+                    TagResult(result, "ONNX CPU · ${files.custom.name}")
+                }
                 files.withInputs(coroutineContext.job) { fd, labels ->
                     val worker=service(context)
                     fun score(useGpu: Boolean) = worker.classify(fd,image.absolutePath,useGpu,keep)
@@ -90,10 +99,48 @@ internal object LocalModels {
             } catch (_: RemoteException) {
                 throw IllegalStateException("反推进程因内存压力或驱动异常中止，请稍后重试或切换到 CPU")
             } finally {
-                if (!success || !keep || prefs.unloadModels || gpu!=prefs.taggerGpu) dropTagger()
+                if (!success || !keep || prefs.unloadModels || !custom && gpu!=prefs.taggerGpu) dropTagger()
             }
         }
     }
+
+    suspend fun externalUpscale(app: Application, model: ExternalOnnx, src: SrImage, dest: SrSize, file: File,
+                                cancelled: () -> Boolean, report: (String, Float) -> Unit): String =
+        withContext(Dispatchers.IO) {
+            gate.withLock {
+                dropSr()
+                val prefs = app.getSharedPreferences("preferences", 0)
+                val keep = !prefs.getBoolean("unloadModels", true)
+                val token = coroutineContext.job
+                var success = false
+                try {
+                    sizeLimit(src.size, dest, false)?.let { throw IllegalArgumentException(it) }
+                    checkSrMemory(app, (src.size.pixels + dest.pixels) * 4)
+                    report("正在校验 ONNX 模型…", 0f)
+                    model.useModel(token, cancelled) { fd, _, hash ->
+                        if (cancelled()) throw CancellationException()
+                        report("正在加载 ONNX 模型…", 0f)
+                        val update = report
+                        val progress = object : IOnnxProgress.Stub() {
+                            override fun report(fraction: Float): Boolean {
+                                if (!token.isActive || cancelled()) return false
+                                update(if (fraction >= .99f) "正在编码 PNG…" else "ONNX · CPU · ${(fraction * 100).toInt()}%", fraction)
+                                return true
+                            }
+                        }
+                        val scale = service(app).upscaleExternal(fd, hash, src.file.absolutePath, file.absolutePath,
+                            dest.width, dest.height, keep, progress)
+                        if (scale == 0 || cancelled()) throw CancellationException()
+                        success = true
+                        "${model.name} · 原生 ${scale}× · CPU"
+                    }
+                } catch (_: RemoteException) {
+                    throw IllegalArgumentException("ONNX 进程因内存压力或模型异常中止，请尝试更小的模型")
+                } finally {
+                    if (!success || !keep || prefs.getBoolean("unloadModels", true)) dropTagger()
+                }
+            }
+        }
 
     private data class SrSession(val fast: Boolean, val gpu: Boolean, val handle: Long)
     suspend fun hasRetainedUpscaler() = gate.withLock { sr!=null }

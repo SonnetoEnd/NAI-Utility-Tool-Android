@@ -1,4 +1,4 @@
-NAI Utility Tool Android v0.8.3
+NAI Utility Tool Android v0.9.0
 https://github.com/SonnetoEnd/NAI-Utility-Tool-Android
 
 Android port and modifications by SonnetoEnd, 2026-12-25.
@@ -6,6 +6,10 @@ Based on NAI Utility Tool 1.3.2 by Aeka0 and contributors:
 https://github.com/Aeka0/NAI-Utility-Tool/tree/Release132
 The Android client uses Kotlin, Jetpack Compose and Material 3. The style tag
 table was filtered and deduplicated from the desktop artist tag data.
+The offline tag/alias table (tagsheet/danbooru.csv), wildcard lists
+(wildcards.zip, including their attribution), and desktop translations
+are sourced from the same Release132 revision. Mobile UI translations
+and adjustments are included in the i18n resources.
 The project is distributed under GPL-3.0. See licenses/GPL-3.0.txt.
 This independent client is not affiliated with NovelAI.
 

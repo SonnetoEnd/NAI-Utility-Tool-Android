@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.material.icons.automirrored.rounded.ShortText
 import androidx.compose.runtime.saveable.listSaver
 
-private enum class Panel { MENU, SIZE, NORMALIZE, STYLE, CUSTOM_STYLE, SHORTCUTS, CLEAR, RESET }
+private enum class Panel { MENU, SIZE, NORMALIZE, WEIGHT, STYLE, CUSTOM_STYLE, SHORTCUTS, CLEAR, RESET }
 
 @Composable fun EditMenu(
     vm: Studio, negativeTab: Boolean, close: () -> Unit,
@@ -38,16 +38,17 @@ private enum class Panel { MENU, SIZE, NORMALIZE, STYLE, CUSTOM_STYLE, SHORTCUTS
     var panel by rememberSaveable { mutableStateOf(Panel.MENU) }
     val o = vm.options
     when (panel) {
-        Panel.MENU -> Sheet("编辑", close) {
+        Panel.MENU -> Sheet(localized("编辑"), close) {
             MenuGroup {
-                MenuItem(Icons.Rounded.AspectRatio, "使用预设分辨率", detail = "${o.width} × ${o.height}") { panel = Panel.SIZE }
+                MenuItem(Icons.Rounded.AspectRatio, localized("使用预设分辨率"), detail = "${o.width} × ${o.height}") { panel = Panel.SIZE }
                 HorizontalDivider(color = colors.outlineVariant)
-                MenuItem(Icons.Rounded.TextFormat, "规范化提示词") { panel = Panel.NORMALIZE }
+                MenuItem(Icons.Rounded.TextFormat, localized("规范化提示词")) { panel = Panel.NORMALIZE }
+                MenuItem(Icons.Rounded.SwapHoriz, localized("权重转换"), detail = "NAI / SD") { panel = Panel.WEIGHT }
                 MenuItem(Icons.Rounded.Shuffle, StyleSource.BUILTIN.title,
-                    detail = if (vm.activeStyle == StyleSource.BUILTIN) "已开启" else "") { panel = Panel.STYLE }
+                    detail = if (vm.activeStyle == StyleSource.BUILTIN) localized("已开启") else "") { panel = Panel.STYLE }
                 MenuItem(Icons.Rounded.Style, StyleSource.CUSTOM.title,
-                    detail = if (vm.activeStyle == StyleSource.CUSTOM) "已开启" else "") { panel = Panel.CUSTOM_STYLE }
-                MenuItem(Icons.AutoMirrored.Rounded.ShortText, "快捷提示词", detail = "${vm.shortcuts.size} 条") { panel = Panel.SHORTCUTS }
+                    detail = if (vm.activeStyle == StyleSource.CUSTOM) localized("已开启") else "") { panel = Panel.CUSTOM_STYLE }
+                MenuItem(Icons.AutoMirrored.Rounded.ShortText, localized("快捷提示词"), detail = "${vm.shortcuts.size} 条") { panel = Panel.SHORTCUTS }
             }
             MenuGroup {
                 val image = vm.selected
@@ -60,9 +61,9 @@ private enum class Panel { MENU, SIZE, NORMALIZE, STYLE, CUSTOM_STYLE, SHORTCUTS
                     }
                     val blocked = target == Destination.UPSCALE && vm.upscale.busy
                     MenuItem(icon, target.label, receiver != null && image != null && !blocked, detail = when {
-                        receiver == null -> "暂未开放"
-                        blocked -> "正在处理"
-                        image == null -> "请先选择图片"
+                        receiver == null -> localized("暂未开放")
+                        blocked -> localized("正在处理")
+                        image == null -> localized("请先选择图片")
                         else -> ""
                     }) {
                         if (image != null && receiver != null) { close(); receiver(image) }
@@ -70,12 +71,13 @@ private enum class Panel { MENU, SIZE, NORMALIZE, STYLE, CUSTOM_STYLE, SHORTCUTS
                 }
             }
             MenuGroup {
-                MenuItem(Icons.Rounded.DeleteOutline, "清空全部提示词", !vm.importing, danger = true) { panel = Panel.CLEAR }
-                MenuItem(Icons.Rounded.RestartAlt, "重置生成参数") { panel = Panel.RESET }
+                MenuItem(Icons.Rounded.DeleteOutline, localized("清空全部提示词"), !vm.importing, danger = true) { panel = Panel.CLEAR }
+                MenuItem(Icons.Rounded.RestartAlt, localized("重置生成参数")) { panel = Panel.RESET }
             }
         }
-        Panel.SIZE -> SizePresets(o, vm::update, close)
+        Panel.SIZE -> SizePresets(o, vm::updateControls, close)
         Panel.NORMALIZE -> NormalizeSheet(vm, close)
+        Panel.WEIGHT -> WeightConverterSheet(vm, close)
         Panel.STYLE -> RandomStyleSheet(vm, StyleSource.BUILTIN, negativeTab, close)
         Panel.CUSTOM_STYLE -> RandomStyleSheet(vm, StyleSource.CUSTOM, negativeTab, close)
         Panel.SHORTCUTS -> ShortcutsSheet(vm, close)
@@ -83,15 +85,15 @@ private enum class Panel { MENU, SIZE, NORMALIZE, STYLE, CUSTOM_STYLE, SHORTCUTS
             val clear = panel == Panel.CLEAR
             AlertDialog(
                 onDismissRequest = close,
-                title = { Text(if (clear) "清空全部提示词？" else "重置生成参数？") },
-                text = { Text(if (clear) "将清空正负提示词并移除本次的所有角色和参考图。快捷提示词和历史记录会保留。"
-                    else "模型将切回 V5 Full，种子、步数、采样器等恢复默认值。当前尺寸、提示词、角色和参考图会保留。") },
+                title = { Text(if (clear) localized("清空全部提示词？") else localized("重置生成参数？")) },
+                text = { Text(if (clear) localized("将清空风格、正负提示词并移除本次的所有角色和参考图。快捷提示词和历史记录会保留。")
+                    else localized("模型将切回 V5 Full，种子、步数、采样器等恢复默认值。当前尺寸、提示词、角色和参考图会保留。")) },
                 confirmButton = { TextButton({
                     vm.update(if (clear) o.clearPrompts() else o.resetParameters())
                     vm.notices.trySend(if (clear) "已清空全部提示词" else "生成参数已重置")
                     close()
-                }) { Text(if (clear) "清空" else "重置", color = if (clear) colors.error else colors.primary) } },
-                dismissButton = { TextButton(close) { Text("取消") } }
+                }) { Text(if (clear) localized("清空") else localized("重置"), color = if (clear) colors.error else colors.primary) } },
+                dismissButton = { TextButton(close) { Text(localized("取消")) } }
             )
         }
     }
@@ -127,21 +129,21 @@ private enum class Panel { MENU, SIZE, NORMALIZE, STYLE, CUSTOM_STYLE, SHORTCUTS
         val rules = CleanRule.entries.filter { mask and (1 shl it.ordinal) != 0 }.toSet()
         o.mapPrompts { normalizePrompt(it, rules) }
     }
-    Sheet("规范化提示词", close) {
-        Hint("同时处理正面、负面和角色提示词。自动去重、移除斜杠和空权重。")
+    Sheet(localized("规范化提示词"), close) {
+        Hint(localized("同时处理风格、正面、负面和角色提示词。自动去重、移除斜杠和空权重。"))
         MenuGroup {
             for (rule in CleanRule.entries) {
                 val bit = 1 shl rule.ordinal
                 Row(Modifier.fillMaxWidth().clickable { mask = mask xor bit }.heightIn(min = 46.dp)
                     .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = mask and bit != 0, onCheckedChange = null)
-                    Text(rule.label, Modifier.padding(start = 12.dp), fontSize = 14.sp)
+                    Text(localized(rule.label), Modifier.padding(start = 12.dp), fontSize = 14.sp)
                 }
             }
         }
-        if (o.positive.isNotBlank() || o.negative.isNotBlank() || o.roles.isNotEmpty()) {
+        if (o.stylePrompt.isNotBlank() || o.positive.isNotBlank() || o.negative.isNotBlank() || o.roles.isNotEmpty()) {
             Section {
-                Heading(Icons.Rounded.Visibility, "处理后预览")
+                Heading(Icons.Rounded.Visibility, localized("处理后预览"))
                 @Composable fun RowPreview(label: String, before: String, after: String) {
                     if (before.isNotBlank()) {
                         Hint(label)
@@ -149,8 +151,9 @@ private enum class Panel { MENU, SIZE, NORMALIZE, STYLE, CUSTOM_STYLE, SHORTCUTS
                             color = if (after.isEmpty()) colors.error else colors.onSurface)
                     }
                 }
-                RowPreview("正面", o.positive, preview.positive)
-                RowPreview("负面", o.negative, preview.negative)
+                RowPreview(localized("风格"), o.stylePrompt, preview.stylePrompt)
+                RowPreview(localized("正面"), o.positive, preview.positive)
+                RowPreview(localized("负面"), o.negative, preview.negative)
                 o.roles.forEachIndexed { i, r ->
                     RowPreview("角色 ${i + 1} · 正面", r.positive, preview.roles[i].positive)
                     RowPreview("角色 ${i + 1} · 负面", r.negative, preview.roles[i].negative)
@@ -161,7 +164,7 @@ private enum class Panel { MENU, SIZE, NORMALIZE, STYLE, CUSTOM_STYLE, SHORTCUTS
             vm.update(preview)
             vm.notices.trySend("提示词已规范化")
             close()
-        }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("应用") }
+        }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(localized("应用")) }
     }
 }
 
@@ -196,8 +199,8 @@ private fun weightError(lower: Int?, upper: Int?) = when {
                 label = { Text(prefix + label) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 isError = error != null)
         }
-        Bound("下限", low, changeLow)
-        Bound("上限", high, changeHigh)
+        Bound(localized("下限"), low, changeLow)
+        Bound(localized("上限"), high, changeHigh)
     }
     if (error != null) Text(error, color = colors.error)
 }
@@ -210,8 +213,8 @@ private fun weightError(lower: Int?, upper: Int?) = when {
     val focus = LocalFocusManager.current
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     Column {
-        Text("单独设置画师权重", style = MaterialTheme.typography.titleSmall)
-        Hint("点画师名修改范围，未设置的沿用上方权重。")
+        Text(localized("单独设置画师权重"), style = MaterialTheme.typography.titleSmall)
+        Hint(localized("点画师名修改范围，未设置的沿用上方权重。"))
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for (tag in tags) {
                 val name = tag.tag
@@ -233,20 +236,20 @@ private fun weightError(lower: Int?, upper: Int?) = when {
     val draft = drafts[key] ?: WeightDraft(ArtistWeight(settings.low, settings.high))
     Section {
         Text(name, fontWeight = FontWeight.Bold)
-        Hint("仅在抽到这位画师时生效。上下限相同可固定权重。")
+        Hint(localized("仅在抽到这位画师时生效。上下限相同可固定权重。"))
         WeightFields(draft.low, draft.high, draft.error,
             { change(key, draft.copy(low = it)) }, { change(key, draft.copy(high = it)) }, "单独")
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton({ focus.clearFocus(); change(key, null); editing = null }) {
                 Icon(Icons.Rounded.RestartAlt, null, Modifier.size(18.dp))
-                Text("恢复全局范围", Modifier.padding(start = 4.dp))
+                Text(localized("恢复全局范围"), Modifier.padding(start = 4.dp))
             }
             Spacer(Modifier.weight(1f))
             FilledTonalButton({
                 focus.clearFocus()
                 change(key, draft)
                 editing = null
-            }, enabled = draft.error == null) { Text("确定") }
+            }, enabled = draft.error == null) { Text(localized("确定")) }
         }
     }
 }
@@ -305,24 +308,24 @@ private fun weightError(lower: Int?, upper: Int?) = when {
     Sheet(source.title, close) {
         if (custom) {
             OutlinedTextField(artists, { artists = it }, Modifier.fillMaxWidth(), shape = fieldShape,
-                minLines = 2, maxLines = 5, label = { Text("画师牌库") },
-                placeholder = { Text("输入 2–10 位画师，用逗号或换行分隔") },
+                minLines = 2, maxLines = 5, label = { Text(localized("画师牌库")) },
+                placeholder = { Text(localized("输入 2–10 位画师，用逗号或换行分隔")) },
                 isError = artists.isNotBlank() && deckError != null,
                 supportingText = {
-                    if (deckError != null) Text(if (artists.isBlank()) "用逗号或换行分隔，自动去重" else deckError)
+                    if (deckError != null) Text(if (artists.isBlank()) localized("用逗号或换行分隔，自动去重") else deckError)
                     else if (weighted) Text("已识别 $available 位 · ${currentWeights.size} 位单独设置权重")
                     else Text("已识别 $available 位 · " + tags.orEmpty().joinToString(" / ") { it.tag })
                 })
         } else {
             OutlinedTextField(minimum, { s ->
                 if (s.isEmpty() || (s.all(Char::isDigit) && s.toIntOrNull() != null)) minimum = s
-            }, Modifier.fillMaxWidth(), singleLine = true, shape = fieldShape, label = { Text("最低 Danbooru 出现次数") },
+            }, Modifier.fillMaxWidth(), singleLine = true, shape = fieldShape, label = { Text(localized("最低 Danbooru 出现次数")) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), placeholder = { Text("0") })
         }
         val max = if (available in 2..10) available else 10
-        if (available == 1 && !custom) Hint("符合条件的标签只有 1 个，每张抽 1 个")
-        else Slide("每张抽取数量", count.coerceAtMost(max), 1..max) { count = it }
-        Toggle("随机权重", weighted) { weighted = it }
+        if (available == 1 && !custom) Hint(localized("符合条件的标签只有 1 个，每张抽 1 个"))
+        else Slide(localized("每张抽取数量"), count.coerceAtMost(max), 1..max) { count = it }
+        Toggle(localized("随机权重"), weighted) { weighted = it }
         if (weighted) {
             WeightFields(low, high, weightError, { low = it }, { high = it })
             if (custom && deckError == null) {
@@ -331,25 +334,33 @@ private fun weightError(lower: Int?, upper: Int?) = when {
                 }
             }
         }
-        PairControl("正面开头", "负面开头", negative) { negative = it }
+        val split by separateStyle(vm.options)
+        PairControl(if (split) localized("风格开头") else localized("正面开头"), localized("负面开头"), negative) { negative = it }
         Section {
-            Heading(Icons.Rounded.Palette, "风格预览") {
+            Heading(Icons.Rounded.Palette, localized("风格预览")) {
                 TextButton({ preview = tags!!.drawStyle(settings, previous = preview) }, enabled = valid) {
                     Icon(Icons.Rounded.Shuffle, null, Modifier.size(17.dp))
-                    Text("换一组", Modifier.padding(start = 6.dp))
+                    Text(localized("换一组"), Modifier.padding(start = 6.dp))
                 }
             }
             when {
                 !custom && deckError != null -> Text(deckError, color = colors.error)
                 tags == null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-                !valid -> Hint(if (deckError != null) "填写画师牌库后即可预览" else "请检查权重范围")
+                !valid -> Hint(if (deckError != null) localized("填写画师牌库后即可预览") else localized("请检查权重范围"))
                 else -> {
                     Text(preview, style = MaterialTheme.typography.bodyLarge)
                     Hint("从 ${available.pretty()} 个标签中抽取 $amount 个，组内不重复。")
                 }
             }
         }
-        Hint("单次和自动化生成均逐张重抽，保留原提示词。")
+        OutlinedButton({
+            vm.update(vm.options.insertSingleStyle(preview, negative, split))
+            if (vm.activeStyle != null) vm.disableStyle()
+            close()
+        }, Modifier.fillMaxWidth(), enabled = valid && preview.isNotBlank()) {
+            Text(if (vm.activeStyle == null) localized("仅写入本组") else localized("写入本组并关闭持续抽卡"))
+        }
+        Hint(localized("开启持续抽卡后，单次和自动化生成均逐张重抽，保留原提示词。"))
         val action = when {
             active -> "保存抽卡设置"
             vm.activeStyle != null -> "切换到${source.label}"
@@ -357,7 +368,7 @@ private fun weightError(lower: Int?, upper: Int?) = when {
         }
         Button({ vm.enableStyle(source, settings); close() },
             Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = valid) { Text(action) }
-        if (active) TextButton({ vm.disableStyle(); close() }, Modifier.fillMaxWidth()) { Text("关闭持续抽卡") }
+        if (active) TextButton({ vm.disableStyle(); close() }, Modifier.fillMaxWidth()) { Text(localized("关闭持续抽卡")) }
     }
 }
 
@@ -372,30 +383,30 @@ private fun weightError(lower: Int?, upper: Int?) = when {
     val incomplete = rows.any { it.key.isBlank() != it.text.isBlank() }
     val duplicate = normalized.size < rows.count { it.key.isNotBlank() && it.text.isNotBlank() }
     val invalid = rows.any { it.key.contains(',') }
-    Sheet("快捷提示词", close) {
-        Hint("发送时按英文逗号或换行匹配完整简写，忽略大小写。主提示词和角色的正负提示词都生效。")
-        Hint("例如将 sky 设为 blue sky, clouds，输入 sky, lake 即可展开。")
+    Sheet(localized("快捷提示词"), close) {
+        Hint(localized("发送时按英文逗号或换行匹配完整简写，忽略大小写。风格、主提示词和角色的正负提示词都生效。"))
+        Hint(localized("例如将 sky 设为 blue sky, clouds，输入 sky, lake 即可展开。"))
         rows.forEachIndexed { i, item ->
             fun change(value: Shortcut) { rows = rows.toMutableList().apply { set(i, value) } }
             Section {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(item.key, { change(item.copy(key = it)) }, Modifier.weight(1f),
-                        singleLine = true, label = { Text("简写") }, shape = fieldShape)
+                        singleLine = true, label = { Text(localized("简写")) }, shape = fieldShape)
                     IconButton({
                         focus.clearFocus()
                         rows = rows.filterIndexed { j, _ -> j != i }
                     }) { Icon(Icons.Rounded.DeleteOutline, "删除第 ${i+1} 条") }
                 }
                 OutlinedTextField(item.text, { change(item.copy(text = it)) }, Modifier.fillMaxWidth(),
-                    label = { Text("展开后的提示词") }, minLines = 2, maxLines = 6, shape = fieldShape)
+                    label = { Text(localized("展开后的提示词")) }, minLines = 2, maxLines = 6, shape = fieldShape)
             }
         }
-        if (invalid || incomplete) Text(if (invalid) "简写不能包含英文逗号。" else "请补全或删除未填完整的条目。", color = colors.error)
-        if (duplicate) Hint("简写重复时只保存第一条。")
+        if (invalid || incomplete) Text(if (invalid) localized("简写不能包含英文逗号。") else localized("请补全或删除未填完整的条目。"), color = colors.error)
+        if (duplicate) Hint(localized("简写重复时只保存第一条。"))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton({ rows = rows + Shortcut() }, Modifier.weight(1f)) { Text("添加一条") }
+            OutlinedButton({ rows = rows + Shortcut() }, Modifier.weight(1f)) { Text(localized("添加一条")) }
             Button({ vm.saveShortcuts(rows); close() }, Modifier.weight(1f), enabled = !invalid && !incomplete) {
-                Text("保存")
+                Text(localized("保存"))
             }
         }
     }

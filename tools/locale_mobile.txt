@@ -1,0 +1,360 @@
+# zh_cn|zh_tw|en_us|ja_jp|ko_kr|ru_ru|de_de|fr_fr|es_es|la_001
+返回|返回|Back|戻る|뒤로|Назад|Zurück|Retour|Volver|Redire
+完成|完成|Done|完了|완료|Готово|Fertig|Terminé|Listo|Factum
+继续|繼續|Continue|続行|계속|Продолжить|Weiter|Continuer|Continuar|Pergere
+清空|清空|Clear|クリア|비우기|Очистить|Leeren|Vider|Vaciar|Delere omnia
+重置|重設|Reset|リセット|초기화|Сбросить|Zurücksetzen|Réinitialiser|Restablecer|Restituere
+默认|預設|Default|既定|기본값|По умолчанию|Standard|Par défaut|Por defecto|Praefinitum
+替换|替換|Replace|置換|바꾸기|Заменить|Ersetzen|Remplacer|Reemplazar|Substituere
+开启|開啟|On|オン|켜짐|Вкл.|Ein|Activé|Activado|Activum
+允许|允許|Allow|許可|허용|Разрешить|Zulassen|Autoriser|Permitir|Permittere
+正在处理|處理中|Processing|処理中|처리 중|Обработка|Verarbeitung|Traitement|Procesando|Tractatur
+正在导入…|正在匯入…|Importing…|読み込み中…|불러오는 중…|Импорт…|Import…|Importation…|Importando…|Importatur…
+正在生成…|正在生成…|Generating…|生成中…|생성 중…|Генерация…|Wird erzeugt…|Génération…|Generando…|Generatur…
+正在查询额度…|正在查詢額度…|Checking balance…|残高を確認中…|잔액 확인 중…|Проверка баланса…|Guthaben wird geprüft…|Vérification du solde…|Consultando saldo…|Reliqua inspiciuntur…
+预计消耗|預計消耗|Estimated cost|予想消費量|예상 비용|Ожидаемый расход|Geschätzte Kosten|Coût estimé|Coste estimado|Sumptus aestimatus
+生成图片|生成圖片|Generate image|画像を生成|이미지 생성|Создать изображение|Bild erstellen|Générer une image|Generar imagen|Imaginem generare
+快捷连发|快速連發|Quick batch|連続生成|빠른 연속 생성|Серия|Schnellserie|Série rapide|Serie rápida|Series celeris
+生成张数|生成張數|Image count|生成枚数|이미지 수|Число изображений|Bildanzahl|Nombre d’images|Cantidad de imágenes|Numerus imaginum
+固定种子与上次请求重复|固定種子與上次請求重複|Same fixed seed and request|前回と同じ固定シードと設定です|이전과 동일한 고정 시드 및 요청|Повтор запроса с тем же зерном|Identische Anfrage mit festem Seed|Requête identique avec la même graine|Misma solicitud y semilla fija|Eadem petitio et semen fixum
+随机种子并生成|使用隨機種子生成|Generate with random seed|ランダムシードで生成|무작위 시드로 생성|Случайное зерно и генерация|Zufälligen Seed verwenden|Générer avec une graine aléatoire|Generar con semilla aleatoria|Semine fortuito generare
+宽|寬|Width|幅|너비|Ширина|Breite|Largeur|Ancho|Latitudo
+高|高|Height|高さ|높이|Высота|Höhe|Hauteur|Alto|Altitudo
+减少|減少|Decrease|減らす|줄이기|Уменьшить|Verringern|Diminuer|Disminuir|Minuere
+增加|增加|Increase|増やす|늘리기|Увеличить|Erhöhen|Augmenter|Aumentar|Augere
+种子 · 0 随机|種子 · 0 隨機|Seed · 0 for random|シード · 0 でランダム|시드 · 0 무작위|Зерно · 0 случайное|Seed · 0 für Zufall|Graine · 0 aléatoire|Semilla · 0 aleatoria|Semen · 0 fortuitum
+种子减一|種子減一|Decrease seed|シードを 1 減らす|시드 1 줄이기|Уменьшить зерно|Seed verringern|Diminuer la graine|Disminuir semilla|Semen minuere
+种子加一|種子加一|Increase seed|シードを 1 増やす|시드 1 늘리기|Увеличить зерно|Seed erhöhen|Augmenter la graine|Aumentar semilla|Semen augere
+抽取随机种子|抽取隨機種子|Random seed|ランダムシード|무작위 시드|Случайное зерно|Zufälliger Seed|Graine aléatoire|Semilla aleatoria|Semen fortuitum
+重置种子|重設種子|Reset seed|シードをリセット|시드 초기화|Сбросить зерно|Seed zurücksetzen|Réinitialiser la graine|Restablecer semilla|Semen restituere
+多样化  (Variety+)|多樣化 (Variety+)|Variety+|多様化 (Variety+)|다양성 (Variety+)|Разнообразие (Variety+)|Vielfalt (Variety+)|Variété (Variety+)|Variedad (Variety+)|Varietas (Variety+)
+CFG 再缩放 · 0 关闭|CFG 再縮放 · 0 關閉|CFG rescale · 0 off|CFG 再調整 · 0 でオフ|CFG 재조정 · 0 끄기|Масштаб CFG · 0 выкл.|CFG-Skalierung · 0 aus|Échelle CFG · 0 désactivé|Reescalado CFG · 0 desactivado|CFG · 0 inactivum
+风格|風格|Style|スタイル|스타일|Стиль|Stil|Style|Estilo|Stilus
+服装|服裝|Outfit|衣装|의상|Одежда|Kleidung|Tenue|Vestimenta|Vestitus
+风格提示词|風格提示詞|Style prompt|スタイルプロンプト|스타일 프롬프트|Запрос стиля|Stil-Prompt|Prompt de style|Prompt de estilo|Praeceptum stili
+单独编辑风格|單獨編輯風格|Edit style separately|スタイルを個別編集|스타일 따로 편집|Изменить стиль отдельно|Stil getrennt bearbeiten|Modifier le style séparément|Editar estilo por separado|Stilum separatim mutare
+合并风格到正面|合併風格至正面|Merge style into prompt|スタイルを正のプロンプトに統合|스타일을 긍정 프롬프트에 합치기|Включить стиль в запрос|Stil in Prompt einfügen|Intégrer le style au prompt|Integrar estilo en el prompt|Stilum praecepto addere
+输入不希望出现的内容…|輸入不希望出現的內容…|What to avoid…|除外する内容…|제외할 내용…|Что исключить…|Was vermieden werden soll…|Éléments à éviter…|Elementos que evitar…|Quae vitanda sunt…
+参考类型|參考類型|Reference type|参照タイプ|참조 유형|Тип референса|Referenztyp|Type de référence|Tipo de referencia|Genus exempli
+启用参考|啟用參考|Enable reference|参照を有効にする|참조 활성화|Включить референс|Referenz aktivieren|Activer la référence|Activar referencia|Exemplum adhibere
+启用角色|啟用角色|Enable character|キャラクターを有効にする|캐릭터 활성화|Включить персонажа|Figur aktivieren|Activer le personnage|Activar personaje|Personam adhibere
+权重|權重|Weight|重み|가중치|Вес|Gewicht|Poids|Peso|Pondus
+下限|下限|Minimum|最小値|최솟값|Минимум|Minimum|Minimum|Mínimo|Minimum
+上限|上限|Maximum|最大値|최댓값|Максимум|Maximum|Maximum|Máximo|Maximum
+关闭持续抽卡|關閉持續抽卡|Stop style draws|連続抽選を停止|연속 추첨 중지|Отключить выбор стиля|Stilziehung stoppen|Arrêter le tirage de styles|Detener el sorteo de estilos|Stilos sortiri desinere
+开启持续抽卡|開啟持續抽卡|Draw styles each time|毎回スタイルを抽選|매번 스타일 추첨|Выбирать стиль каждый раз|Stil jedes Mal auslosen|Tirer un style à chaque fois|Sortear estilos cada vez|Stilos singulis vicibus sortiri
+重绘与增强|重繪與增強|Redraw & enhance|再描画と強化|다시 그리기 및 향상|Перерисовка и улучшение|Neuzeichnen und verbessern|Retouche et amélioration|Redibujar y mejorar|Redelineare et emendare
+后台生成|背景生成|Background generation|バックグラウンド生成|백그라운드 생성|Фоновая генерация|Hintergrundgenerierung|Génération en arrière-plan|Generación en segundo plano|Generatio in recessu
+通知设置|通知設定|Notification settings|通知設定|알림 설정|Настройки уведомлений|Benachrichtigungen|Paramètres de notification|Ajustes de notificaciones|Optiones nuntiorum
+应用详情|應用程式資訊|App info|アプリ情報|앱 정보|О приложении|App-Info|Infos de l’application|Información de la aplicación|De applicatione
+伪息屏|模擬息屏|Dim screen|画面を暗くする|화면 어둡게|Затемнить экран|Bildschirm abdunkeln|Assombrir l’écran|Atenuar pantalla|Velum obscurare
+伪息屏方式|模擬息屏方式|Screen dimming mode|画面暗転モード|화면 어둡게 모드|Режим затемнения|Abdunklungsmodus|Mode d’assombrissement|Modo de atenuación|Modus obscurationis
+低亮度信息屏|低亮度資訊畫面|Dim status screen|低輝度ステータス画面|저휘도 정보 화면|Тусклый экран состояния|Abgedunkelte Statusanzeige|Écran d’état atténué|Pantalla de estado tenue|Status luce deminuta
+Root 关闭面板|Root 關閉面板|Turn panel off with root|Root でパネルをオフ|Root로 패널 끄기|Выключить панель через root|Panel per Root ausschalten|Éteindre la dalle via root|Apagar panel con root|Velum per root exstinguere
+Root 防下拉|Root 防下拉|Block shade with root|Root で通知パネルをブロック|Root로 알림창 차단|Блокировать шторку через root|Leiste per Root sperren|Bloquer le volet via root|Bloquear el panel con root|Tabulam per root impedire
+试用 5 秒|試用 5 秒|Try for 5 seconds|5 秒間試す|5초 동안 테스트|Проба на 5 секунд|5 Sekunden testen|Essayer 5 secondes|Probar 5 segundos|Per 5 s experiri
+桌面壁纸取色|桌布取色|Wallpaper colors|壁紙の色|배경화면 색상|Цвета обоев|Hintergrundfarben|Couleurs du fond d’écran|Colores del fondo|Colores imaginis subiectae
+生成预览|生成預覽|Generation preview|生成プレビュー|생성 미리보기|Предпросмотр генерации|Generierungsvorschau|Aperçu de génération|Vista previa de generación|Praevisio generationis
+提示词编辑|提示詞編輯|Prompt editing|プロンプト編集|프롬프트 편집|Редактирование запроса|Prompt-Bearbeitung|Édition du prompt|Edición del prompt|Praecepta mutare
+本地推理|本機推論|Local inference|端末内推論|기기 내 추론|Локальный вывод|Lokale Inferenz|Inférence locale|Inferencia local|Illatio localis
+标签反推设备|標籤反推裝置|Tagger device|タグ推定デバイス|태그 추론 장치|Устройство распознавания|Gerät für Tag-Erkennung|Appareil de détection des tags|Dispositivo de etiquetado|Instrumentum notarum
+GPU 优先|GPU 優先|Prefer GPU|GPU 優先|GPU 우선|Предпочитать GPU|GPU bevorzugen|Privilégier le GPU|Preferir GPU|GPU anteponere
+推理结束后卸载模型|推論後卸載模型|Unload models after inference|推論後にモデルを解放|추론 후 모델 해제|Выгружать модель после обработки|Modelle nach Inferenz entladen|Décharger les modèles après inférence|Descargar modelos tras la inferencia|Exemplaria post illationem exonerare
+刷新内存状态|重新整理記憶體狀態|Refresh memory status|メモリ状態を更新|메모리 상태 새로고침|Обновить данные о памяти|Speicherstatus aktualisieren|Actualiser l’état de la mémoire|Actualizar estado de memoria|Statum memoriae renovare
+生成图片保存位置|生成圖片儲存位置|Image save location|生成画像の保存先|생성 이미지 저장 위치|Папка для изображений|Speicherort für Bilder|Emplacement des images|Destino de las imágenes|Locus imaginum servandarum
+仅应用图库|僅應用程式圖庫|App gallery only|アプリ内ギャラリーのみ|앱 갤러리만|Только галерея приложения|Nur App-Galerie|Galerie de l’application uniquement|Solo galería de la aplicación|In pinacotheca applicationis tantum
+恢复为仅应用图库|改回僅應用程式圖庫|Use app gallery only|アプリ内だけに保存|앱 갤러리에만 저장|Сохранять только в приложении|Nur in App-Galerie speichern|Utiliser seulement la galerie de l’application|Usar solo la galería de la aplicación|In applicatione tantum servare
+隐私与历史记录|隱私與歷史紀錄|Privacy & history|プライバシーと履歴|개인정보 및 기록|Приватность и история|Datenschutz und Verlauf|Confidentialité et historique|Privacidad e historial|Secretum et historia
+删除图片时移到回收站|刪除圖片時移至資源回收筒|Move deleted images to trash|削除画像をゴミ箱に移動|삭제한 이미지를 휴지통으로 이동|Перемещать удалённые изображения в корзину|Gelöschte Bilder in Papierkorb verschieben|Déplacer les images supprimées vers la corbeille|Mover las imágenes eliminadas a la papelera|Imagines deletas in corbem mittere
+回收站|資源回收筒|Trash|ゴミ箱|휴지통|Корзина|Papierkorb|Corbeille|Papelera|Corbis
+清空回收站|清空資源回收筒|Empty trash|ゴミ箱を空にする|휴지통 비우기|Очистить корзину|Papierkorb leeren|Vider la corbeille|Vaciar papelera|Corbem exinanire
+全部恢复|全部還原|Restore all|すべて復元|모두 복원|Восстановить всё|Alle wiederherstellen|Tout restaurer|Restaurar todo|Omnia restituere
+恢复图片|還原圖片|Restore image|画像を復元|이미지 복원|Восстановить изображение|Bild wiederherstellen|Restaurer l’image|Restaurar imagen|Imaginem restituere
+接入 API|連接 API|Connect API|API 接続|API 연결|Подключить API|API verbinden|Connecter l’API|Conectar API|API coniungere
+接入 NovelAI|連接 NovelAI|Connect NovelAI|NovelAI に接続|NovelAI 연결|Подключить NovelAI|NovelAI verbinden|Connecter NovelAI|Conectar NovelAI|NovelAI coniungere
+额度概览|額度總覽|Balance overview|残高の概要|잔액 개요|Обзор баланса|Guthabenübersicht|Aperçu du solde|Resumen de saldo|Conspectus reliquorum
+查看额度|查看額度|View balance|残高を確認|잔액 보기|Проверить баланс|Guthaben anzeigen|Voir le solde|Ver saldo|Reliqua inspicere
+刷新额度|更新額度|Refresh balance|残高を更新|잔액 새로고침|Обновить баланс|Guthaben aktualisieren|Actualiser le solde|Actualizar saldo|Reliqua renovare
+正在刷新|更新中|Refreshing|更新中|새로고침 중|Обновление|Aktualisierung|Actualisation|Actualizando|Renovatur
+正在查询…|正在查詢…|Checking…|確認中…|확인 중…|Проверка…|Prüfung…|Vérification…|Comprobando…|Inspicitur…
+验证并接入|驗證並連接|Verify and connect|検証して接続|확인 및 연결|Проверить и подключить|Prüfen und verbinden|Vérifier et connecter|Verificar y conectar|Probare et coniungere
+优先低消耗|低消耗優先|Lowest cost first|低コスト優先|낮은 비용 우선|Сначала дешевле|Geringste Kosten zuerst|Coût minimal d’abord|Priorizar menor coste|Minimus sumptus primum
+移除|移除|Remove|削除|삭제|Удалить|Entfernen|Retirer|Quitar|Removere
+NovelAI API 密钥|NovelAI API 金鑰|NovelAI API key|NovelAI API キー|NovelAI API 키|Ключ API NovelAI|NovelAI-API-Schlüssel|Clé API NovelAI|Clave API de NovelAI|Clavis API NovelAI
+拦截超过 1,048,576 像素的请求|阻擋超過 1,048,576 像素的請求|Block images over 1,048,576 pixels|1,048,576 ピクセルを超える画像を禁止|1,048,576픽셀 초과 요청 차단|Блокировать изображения свыше 1 048 576 пикселей|Bilder über 1.048.576 Pixel sperren|Bloquer au-delà de 1 048 576 pixels|Bloquear imágenes de más de 1.048.576 píxeles|Imagines supra 1 048 576 puncta prohibere
+拦截付费精确参考|阻擋付費精確參考|Block paid precise references|有料の精密参照を禁止|유료 정밀 참조 차단|Блокировать платные точные референсы|Kostenpflichtige Präzisionsreferenzen sperren|Bloquer les références précises payantes|Bloquear referencias precisas de pago|Exempla exacta pretiosa prohibere
+拦截付费氛围迁移|阻擋付費氛圍轉移|Block paid Vibe Transfer|有料の Vibe Transfer を禁止|유료 Vibe Transfer 차단|Блокировать платный Vibe Transfer|Kostenpflichtigen Vibe Transfer sperren|Bloquer Vibe Transfer payant|Bloquear Vibe Transfer de pago|Vibe Transfer pretiosum prohibere
+拦截付费官方超分|阻擋付費官方超解析度|Block paid NovelAI upscaling|有料の公式拡大を禁止|유료 공식 업스케일 차단|Блокировать платное увеличение NovelAI|Kostenpflichtige NovelAI-Skalierung sperren|Bloquer l’agrandissement NovelAI payant|Bloquear ampliación de pago de NovelAI|Amplificationem pretiosam NovelAI prohibere
+图片操作|圖片操作|Image actions|画像操作|이미지 작업|Действия с изображением|Bildaktionen|Actions sur l’image|Acciones de imagen|Actiones imaginis
+图片信息|圖片資訊|Image info|画像情報|이미지 정보|Сведения об изображении|Bildinformationen|Infos sur l’image|Información de imagen|De imagine
+全屏浏览|全螢幕瀏覽|Full screen|全画面表示|전체 화면|На весь экран|Vollbild|Plein écran|Pantalla completa|Totum velum
+全屏预览|全螢幕預覽|Full-screen preview|全画面プレビュー|전체 화면 미리보기|Полноэкранный просмотр|Vollbildvorschau|Aperçu plein écran|Vista previa completa|Praevisio plena
+退出预览|離開預覽|Exit preview|プレビューを閉じる|미리보기 종료|Закрыть просмотр|Vorschau schließen|Quitter l’aperçu|Salir de la vista previa|Praevisionem claudere
+全部日期|所有日期|All dates|すべての日付|모든 날짜|Все даты|Alle Daten|Toutes les dates|Todas las fechas|Omnes dies
+今天|今天|Today|今日|오늘|Сегодня|Heute|Aujourd’hui|Hoy|Hodie
+查看全部|檢視全部|View all|すべて表示|모두 보기|Смотреть все|Alle anzeigen|Tout afficher|Ver todo|Omnia videre
+多选|多選|Select multiple|複数選択|다중 선택|Выбрать несколько|Mehrfachauswahl|Sélection multiple|Selección múltiple|Plura eligere
+退出多选|退出多選|Exit selection|選択を終了|선택 종료|Завершить выбор|Auswahl beenden|Quitter la sélection|Salir de selección|Selectionem finire
+反选|反選|Invert selection|選択を反転|선택 반전|Инвертировать выбор|Auswahl umkehren|Inverser la sélection|Invertir selección|Selectionem invertere
+暂无图片|尚無圖片|No images yet|画像はまだありません|이미지 없음|Изображений пока нет|Noch keine Bilder|Pas encore d’images|Aún no hay imágenes|Nullae adhuc imagines
+暂无收藏|尚無收藏|No favorites yet|お気に入りはまだありません|즐겨찾기 없음|Нет избранных|Noch keine Favoriten|Pas encore de favoris|Aún no hay favoritos|Nullae adhuc imagines dilectae
+分享图片|分享圖片|Share image|画像を共有|이미지 공유|Поделиться изображением|Bild teilen|Partager l’image|Compartir imagen|Imaginem communicare
+复制图片|複製圖片|Copy image|画像をコピー|이미지 복사|Копировать изображение|Bild kopieren|Copier l’image|Copiar imagen|Imaginem exscribere
+导出图片|匯出圖片|Export image|画像を書き出す|이미지 내보내기|Экспорт изображения|Bild exportieren|Exporter l’image|Exportar imagen|Imaginem exportare
+删除图片|刪除圖片|Delete image|画像を削除|이미지 삭제|Удалить изображение|Bild löschen|Supprimer l’image|Eliminar imagen|Imaginem delere
+删除这张图片？|刪除這張圖片？|Delete this image?|この画像を削除しますか？|이 이미지를 삭제할까요?|Удалить это изображение?|Dieses Bild löschen?|Supprimer cette image ?|¿Eliminar esta imagen?|Hanc imaginem delere?
+使用参数（保留当前种子）|使用參數（保留目前種子）|Use settings, keep seed|現在のシードを保持して設定を使用|현재 시드 유지하고 설정 사용|Применить параметры, сохранив зерно|Einstellungen übernehmen, Seed behalten|Appliquer les paramètres sans changer la graine|Usar ajustes y conservar semilla|Optiones adhibere semine servato
+另存为无元数据 PNG|另存為無中繼資料的 PNG|Save PNG without metadata|メタデータなしの PNG を保存|메타데이터 없이 PNG 저장|Сохранить PNG без метаданных|PNG ohne Metadaten speichern|Enregistrer le PNG sans métadonnées|Guardar PNG sin metadatos|PNG sine metadatis servare
+生成后在这里查看|生成後在這裡查看|Images will appear here|生成した画像がここに表示されます|생성한 이미지가 여기에 표시됩니다|Здесь появятся изображения|Hier erscheinen die Bilder|Les images apparaîtront ici|Las imágenes aparecerán aquí|Imagines hic apparebunt
+自动化预设|自動化預設|Automation presets|自動化プリセット|자동화 프리셋|Шаблоны автоматизации|Automatisierungsvorlagen|Préréglages d’automatisation|Preajustes de automatización|Praefinita automatica
+请求次数|請求次數|Request limit|リクエスト回数|요청 횟수|Лимит запросов|Anfragelimit|Limite de requêtes|Límite de solicitudes|Numerus petitionum
+开始自动生成？|開始自動生成？|Start automatic generation?|自動生成を開始しますか？|자동 생성을 시작할까요?|Запустить автогенерацию?|Automatisch generieren?|Démarrer la génération automatique ?|¿Iniciar generación automática?|Automatice generare?
+当前尺寸|目前尺寸|Current size|現在のサイズ|현재 크기|Текущий размер|Aktuelle Größe|Taille actuelle|Tamaño actual|Magnitudo praesens
+沿用生成页|沿用生成頁|Use generator settings|生成画面の設定を使用|생성 화면 설정 사용|Как при генерации|Generierungseinstellungen verwenden|Utiliser les paramètres de génération|Usar ajustes del generador|Optiones generationis adhibere
+试抽预览|試抽預覽|Sample preview|抽選プレビュー|추첨 미리보기|Пробный выбор|Zufallsvorschau|Aperçu du tirage|Vista previa del sorteo|Praevisio sortis
+再抽一次|再抽一次|Draw again|再抽選|다시 뽑기|Выбрать снова|Neu ziehen|Tirer à nouveau|Volver a sortear|Iterum sortiri
+连续重试上限|連續重試上限|Consecutive retry limit|連続再試行の上限|연속 재시도 제한|Лимит повторов подряд|Wiederholungslimit|Limite de tentatives consécutives|Límite de reintentos seguidos|Modus iterationum continuatarum
+不处理|不處理|None|処理しない|처리 안 함|Не обрабатывать|Keine|Aucun|Ninguno|Nihil
+单张生成|單張生成|Single image|1 枚生成|단일 이미지|Одно изображение|Einzelbild|Image unique|Una imagen|Imago una
+本地超分|本機超解析度|Local upscale|端末内拡大|로컬 업스케일|Локальное увеличение|Lokale Skalierung|Agrandissement local|Ampliación local|Amplificatio localis
+官方超分|官方超解析度|NovelAI upscale|公式拡大|공식 업스케일|Увеличение NovelAI|NovelAI-Skalierung|Agrandissement NovelAI|Ampliación NovelAI|Amplificatio NovelAI
+自定义接口|自訂介面|Custom API|カスタム API|사용자 지정 API|Свой API|Eigene API|API personnalisée|API personalizada|API propria
+网络与日志|網路與記錄|Network & logs|ネットワークとログ|네트워크 및 로그|Сеть и журналы|Netzwerk und Protokolle|Réseau et journaux|Red y registros|Rete et acta
+连接与帮助|連線與說明|Connection & help|接続とヘルプ|연결 및 도움말|Подключение и помощь|Verbindung und Hilfe|Connexion et aide|Conexión y ayuda|Conexio et auxilium
+官方账号与额度保护|官方帳號與額度保護|Account & spending limits|アカウントと消費制限|계정 및 지출 제한|Аккаунт и лимиты|Konto und Ausgabenlimits|Compte et limites de dépenses|Cuenta y límites de gasto|Ratio et fines sumptuum
+重新查看引导|重新檢視導覽|Show walkthrough|ガイドを再表示|안내 다시 보기|Повторить вводный тур|Einführung anzeigen|Revoir le guide|Ver guía de nuevo|Ducem iterum legere
+帮助与关于|說明與關於|Help & about|ヘルプと情報|도움말 및 정보|Помощь и сведения|Hilfe und Info|Aide et à propos|Ayuda e información|Auxilium et notitiae
+提示词辅助生成|提示詞輔助生成|Prompt assistant|プロンプト作成支援|프롬프트 도우미|Помощник запросов|Prompt-Assistent|Assistant de prompt|Asistente de prompts|Adiutor praeceptorum
+移除角色标签中的人数 1|移除角色標籤中的人數 1|Remove 1 from character count tags|キャラクタータグの人数 1 を除去|캐릭터 인원 태그에서 1 제거|Убирать 1 из тегов числа персонажей|1 aus Figurenanzahl-Tags entfernen|Retirer le 1 des tags de nombre de personnages|Quitar 1 de las etiquetas de cantidad de personajes|Numerum 1 e notis personarum auferre
+额度保护|額度保護|Spending protection|消費制限|비용 보호|Защита баланса|Ausgabenschutz|Protection du solde|Protección del saldo|Tutela sumptuum
+暂时无法读取额度|暫時無法讀取額度|Balance unavailable|残高を取得できません|잔액을 확인할 수 없음|Баланс недоступен|Guthaben nicht verfügbar|Solde indisponible|Saldo no disponible|Reliqua non patent
+到期日未知|到期日未知|Expiration unknown|有効期限不明|만료일 알 수 없음|Срок неизвестен|Ablaufdatum unbekannt|Échéance inconnue|Vencimiento desconocido|Finis ignotus
+V5 额度已满|V5 額度已滿|V5 allowance full|V5 残量は最大です|V5 한도 가득 참|Квота V5 полна|V5-Kontingent voll|Quota V5 plein|Cuota V5 completa|Copia V5 plena
+V5 额度高于常规满额|V5 額度高於正常上限|V5 above normal allowance|V5 は通常上限を超えています|V5 기본 한도 초과|Квота V5 выше нормы|V5 über Standardlimit|Quota V5 supérieur à la normale|Cuota V5 superior a la habitual|Copia V5 supra modum
+消耗未知|消耗未知|Cost unknown|消費量不明|비용 알 수 없음|Стоимость неизвестна|Kosten unbekannt|Coût inconnu|Coste desconocido|Sumptus ignotus
+返回图片操作|返回圖片操作|Back to image actions|画像操作へ戻る|이미지 작업으로 돌아가기|К действиям с изображением|Zurück zu Bildaktionen|Retour aux actions de l’image|Volver a acciones de imagen|Ad actiones imaginis redire
+查看临时图片|檢視暫存圖片|View temporary images|一時画像を表示|임시 이미지 보기|Временные изображения|Temporäre Bilder anzeigen|Voir les images temporaires|Ver imágenes temporales|Imagines temporarias videre
+历史图片|歷史圖片|Image history|画像履歴|이미지 기록|История изображений|Bildverlauf|Historique des images|Historial de imágenes|Historia imaginum
+最近生成|最近生成|Recent images|最近の生成画像|최근 생성 이미지|Недавние изображения|Letzte Bilder|Images récentes|Imágenes recientes|Imagines recentes
+从设备选择图片|從裝置選擇圖片|Choose from device|端末から画像を選択|기기에서 선택|Выбрать с устройства|Vom Gerät wählen|Choisir sur l’appareil|Elegir del dispositivo|Ex instrumento eligere
+画布与底图|畫布與底圖|Canvas & source|キャンバスと元画像|캔버스 및 원본|Холст и исходник|Leinwand und Vorlage|Canevas et source|Lienzo y origen|Tabula et imago prima
+底图位置|底圖位置|Source position|元画像の位置|원본 위치|Положение исходника|Bildposition|Position de la source|Posición de origen|Situs imaginis
+锁定底图|鎖定底圖|Lock source|元画像を固定|원본 잠금|Закрепить исходник|Vorlage sperren|Verrouiller la source|Bloquear origen|Imaginem figere
+适配底图|適配底圖|Fit source|元画像を合わせる|원본 맞추기|Вписать исходник|Vorlage einpassen|Ajuster la source|Ajustar origen|Imaginem aptare
+应用画布尺寸|套用畫布尺寸|Apply canvas size|キャンバスサイズを適用|캔버스 크기 적용|Применить размер холста|Leinwandgröße anwenden|Appliquer la taille du canevas|Aplicar tamaño de lienzo|Magnitudinem tabulae adhibere
+常用画布|常用畫布|Canvas presets|キャンバスプリセット|캔버스 프리셋|Размеры холста|Leinwandvorlagen|Formats de canevas|Ajustes de lienzo|Tabulae praefinitae
+画笔|畫筆|Brush|ブラシ|브러시|Кисть|Pinsel|Pinceau|Pincel|Penicillus
+橡皮|橡皮擦|Eraser|消しゴム|지우개|Ластик|Radierer|Gomme|Borrador|Gummi
+矩形|矩形|Rectangle|矩形|사각형|Прямоугольник|Rechteck|Rectangle|Rectángulo|Rectangulum
+矩形擦除|矩形擦除|Erase rectangle|矩形消去|사각형 지우기|Стереть область|Rechteck löschen|Effacer un rectangle|Borrar rectángulo|Rectangulum delere
+移动遮罩|移動遮罩|Move mask|マスク移動|마스크 이동|Сдвиг маски|Maske verschieben|Déplacer le masque|Mover máscara|Personam movere
+移动底图|移動底圖|Move source|元画像移動|원본 이동|Сдвиг исходника|Vorlage verschieben|Déplacer la source|Mover origen|Imaginem movere
+平移视图|平移視圖|Pan|表示を移動|화면 이동|Панорама|Ansicht verschieben|Déplacer la vue|Desplazar vista|Visum movere
+显示遮罩|顯示遮罩|Show mask|マスクを表示|마스크 표시|Показать маску|Maske anzeigen|Afficher le masque|Mostrar máscara|Personam ostendere
+编辑遮罩|編輯遮罩|Edit mask|マスクを編集|마스크 편집|Изменить маску|Maske bearbeiten|Modifier le masque|Editar máscara|Personam mutare
+扩张 1 px|擴張 1 px|Expand 1 px|1 px 拡張|1 px 확장|Расширить на 1 px|1 px erweitern|Étendre de 1 px|Expandir 1 px|1 px ampliare
+收缩 1 px|收縮 1 px|Shrink 1 px|1 px 縮小|1 px 축소|Сузить на 1 px|1 px verkleinern|Réduire de 1 px|Contraer 1 px|1 px contrahere
+更换底图|更換底圖|Replace source|元画像を変更|원본 교체|Заменить исходник|Vorlage ersetzen|Changer la source|Cambiar origen|Imaginem substituere
+导出画布 PNG|匯出畫布 PNG|Export canvas PNG|キャンバス PNG を出力|캔버스 PNG 내보내기|Экспорт холста PNG|Leinwand als PNG|Exporter le canevas PNG|Exportar lienzo PNG|Tabulam PNG exportare
+导出遮罩 PNG|匯出遮罩 PNG|Export mask PNG|マスク PNG を出力|마스크 PNG 내보내기|Экспорт маски PNG|Maske als PNG|Exporter le masque PNG|Exportar máscara PNG|Personam PNG exportare
+清空工作区|清空工作區|Clear workspace|作業領域をクリア|작업 공간 비우기|Очистить рабочую область|Arbeitsbereich leeren|Vider l’espace de travail|Vaciar espacio de trabajo|Aream vacuare
+再生成|重新生成|Retry|再生成|다시 생성|Повторить|Erneut|Refaire|Repetir|Iterare
+用作底图|用作底圖|Use as source|元画像にする|원본으로 사용|Взять за основу|Als Vorlage|Utiliser comme source|Usar como origen|Ut fontem adhibere
+按住看原图|按住看原圖|Hold for original|長押しで元画像|길게 눌러 원본 보기|Удерживать для оригинала|Halten für Original|Maintenir pour l’original|Mantener para ver original|Tenere ut primam videas
+松开看结果|放開看結果|Release for result|離すと結果を表示|놓아서 결과 보기|Отпустить для результата|Loslassen für Ergebnis|Relâcher pour le résultat|Soltar para ver resultado|Dimitte ut exitum videas
+生成配置|生成設定|Generation settings|生成設定|생성 설정|Настройки генерации|Generierungseinstellungen|Réglages de génération|Ajustes de generación|Optiones generationis
+分别设置强度和噪声|分別設定強度與噪聲|Adjust strength and noise separately|強度とノイズを個別に設定|강도와 노이즈 개별 설정|Отдельно настроить силу и шум|Stärke und Rauschen getrennt einstellen|Régler la force et le bruit séparément|Ajustar intensidad y ruido por separado|Vim et strepitum separatim mutare
+增强强度|增強強度|Enhancement strength|強化の強さ|향상 강도|Сила улучшения|Verbesserungsstärke|Intensité d’amélioration|Intensidad de mejora|Vis emendationis
+本次单独编辑提示词|本次單獨編輯提示詞|Edit a separate prompt|個別プロンプトを編集|별도 프롬프트 편집|Отдельный запрос|Eigenen Prompt bearbeiten|Modifier un prompt distinct|Editar un prompt aparte|Praeceptum separatim mutare
+快捷连发 1 至 6 张|快速連發 1 至 6 張|Quick batch of 1–6 images|1～6 枚を連続生成|1~6장 빠른 연속 생성|Серия из 1–6 изображений|Schnellserie mit 1–6 Bildern|Série de 1 à 6 images|Serie de 1 a 6 imágenes|Series ab 1 ad 6 imagines
+替换图片并保留参数|替換圖片並保留參數|Replace image, keep settings|設定を保持して画像を変更|설정을 유지하고 이미지 교체|Заменить изображение, сохранив настройки|Bild ersetzen, Einstellungen behalten|Changer l’image, garder les paramètres|Cambiar imagen y conservar ajustes|Imaginem mutare optionibus servatis
+风格将放在正面提示词开头|風格會置於正面提示詞開頭|Style goes before the positive prompt|スタイルは正のプロンプトの先頭に追加されます|스타일은 긍정 프롬프트 앞에 추가됩니다|Стиль ставится перед основным запросом|Stil steht vor dem positiven Prompt|Le style précède le prompt positif|El estilo precede al prompt positivo|Stilus ante praeceptum ponitur
+正在停止 · 等待当前请求结束|正在停止 · 等候目前請求結束|Stopping · waiting for current request|停止中 · 現在のリクエストを待機|중지 중 · 현재 요청 대기|Остановка · ожидание текущего запроса|Anhalten · aktuelle Anfrage abwarten|Arrêt · attente de la requête en cours|Deteniendo · esperando solicitud en curso|Sistitur · petitio praesens exspectatur
+直接删除当前图片|直接刪除目前圖片|Delete current image immediately|現在の画像をすぐに削除|현재 이미지 즉시 삭제|Сразу удалить текущее изображение|Aktuelles Bild sofort löschen|Supprimer immédiatement l’image actuelle|Eliminar la imagen actual inmediatamente|Imaginem praesentem statim delere
+目录授权已失效，请重新选择。|資料夾權限已失效，請重新選擇。|Folder access expired. Select it again.|フォルダの権限が切れました。再選択してください。|폴더 권한이 만료되었습니다. 다시 선택하세요.|Доступ к папке истёк. Выберите её снова.|Ordnerzugriff abgelaufen. Erneut auswählen.|Accès au dossier expiré. Sélectionnez-le à nouveau.|Acceso caducado. Vuelve a elegir la carpeta.|Aditus ad indicem exspiravit. Iterum elige.
+系统无法打开文件管理器。|系統無法開啟檔案管理器。|Unable to open the file manager.|ファイルマネージャーを開けません。|파일 관리자를 열 수 없습니다.|Не удалось открыть файловый менеджер.|Dateimanager kann nicht geöffnet werden.|Impossible d’ouvrir le gestionnaire de fichiers.|No se puede abrir el gestor de archivos.|Administrator fasciculorum aperiri nequit.
+经典括号、数值权重和 SD 格式|經典括號、數值權重與 SD 格式|Classic brackets, numeric weights, SD format|従来の括弧、数値重み、SD 形式|기본 괄호, 숫자 가중치 및 SD 형식|Скобки, числовые веса и формат SD|Klammern, Gewichtswerte und SD-Format|Parenthèses, poids numériques et format SD|Paréntesis, pesos numéricos y formato SD|Unci, pondera numerica et forma SD
+实时生成预览|即時生成預覽|Live generation preview|生成中プレビュー|실시간 생성 미리보기|Предпросмотр в реальном времени|Live-Vorschau|Aperçu en direct|Vista previa en vivo|Praevisio viva
+中间预览|中途預覽|Intermediate preview|中間プレビュー|중간 미리보기|Промежуточный просмотр|Zwischenvorschau|Aperçu intermédiaire|Vista previa intermedia|Praevisio media
+正在生成图片…|正在生成圖片…|Generating image…|画像を生成中…|이미지 생성 중…|Создание изображения…|Bild wird erzeugt…|Génération de l’image…|Generando imagen…|Imago generatur…
+正在超分…|正在放大…|Upscaling…|拡大中…|업스케일 중…|Увеличение…|Wird skaliert…|Agrandissement…|Ampliando…|Amplificatur…
+清空后期图片|清空後製圖片|Clear source image|加工画像をクリア|후처리 이미지 지우기|Очистить изображение|Ausgangsbild entfernen|Retirer l’image source|Quitar imagen de origen|Imaginem amovere
+查看原图|查看原圖|View original|元画像を見る|원본 보기|Оригинал|Original anzeigen|Afficher l’original|Ver original|Primam imaginem videre
+查看效果|查看效果|View effects|効果を見る|효과 보기|Эффекты|Effekte anzeigen|Voir les effets|Ver efectos|Effectus videre
+替换正面|取代正面|Replace positive prompt|正のプロンプトを置換|긍정 프롬프트 교체|Заменить основной запрос|Positiven Prompt ersetzen|Remplacer le prompt positif|Reemplazar prompt positivo|Praeceptum positivum mutare
+清空超分图片|清空放大圖片|Clear upscale image|拡大画像をクリア|업스케일 이미지 지우기|Убрать увеличиваемое изображение|Skalierungsbild entfernen|Retirer l’image à agrandir|Quitar imagen de ampliación|Imaginem amplificandam amovere
+将用当前自动化参数替换已有预设。|目前的自動化參數將覆蓋既有預設。|Replace this preset with the current automation settings.|現在の自動化設定でプリセットを上書きします。|현재 자동화 설정으로 프리셋을 덮어씁니다.|Текущие настройки автоматизации заменят шаблон.|Vorlage mit den aktuellen Einstellungen überschreiben.|Remplacer le préréglage par les réglages actuels.|El ajuste actual sustituirá al preajuste.|Optiones praesentes prioribus substituentur.
+最低 Danbooru 出现次数|Danbooru 最低出現次數|Minimum Danbooru count|Danbooru 最小出現回数|Danbooru 최소 등장 횟수|Минимум появлений в Danbooru|Mindestanzahl auf Danbooru|Occurrences minimales sur Danbooru|Frecuencia mínima en Danbooru|Numerus minimus in Danbooru
+标准三种|標準三種|Three standard sizes|標準 3 サイズ|표준 크기 3개|Три стандартных размера|Drei Standardgrößen|Trois tailles standard|Tres tamaños estándar|Tres magnitudines solitae
+Root 防下拉未生效|Root 防下拉未生效|Root shade blocking failed|Root 通知パネル制限に失敗|Root 알림창 차단 실패|Не удалось заблокировать шторку|Root-Sperre fehlgeschlagen|Échec du blocage via root|Falló el bloqueo con root|Tabula per root impediri non potuit
+仅写入本组|僅寫入這組|Insert this set only|この組だけ挿入|이 묶음만 삽입|Вставить только этот набор|Nur diese Gruppe einfügen|Insérer ce groupe seulement|Insertar solo este grupo|Hanc congeriem tantum inserere
+写入本组并关闭持续抽卡|寫入這組並關閉持續抽卡|Insert and stop automatic draws|挿入して連続抽選を停止|삽입 후 연속 추첨 중지|Вставить и отключить автовыбор|Einfügen und Auslosung beenden|Insérer et arrêter le tirage automatique|Insertar y detener el sorteo automático|Inserere et sortes sistere
+单独设置画师权重|個別設定繪師權重|Per-artist weights|作家別の重み|작가별 가중치|Вес каждого художника|Gewicht je Künstler|Poids par artiste|Peso por artista|Pondera singulorum artificum
+处理后预览|處理後預覽|Preview changes|変更後のプレビュー|변경 미리보기|Просмотр изменений|Änderungsvorschau|Aperçu des modifications|Vista previa de cambios|Mutationes praevidere
+展开后的提示词|展開後的提示詞|Expanded prompt|展開後のプロンプト|확장된 프롬프트|Развёрнутый запрос|Erweiterter Prompt|Prompt développé|Prompt expandido|Praeceptum explicatum
+恢复全局范围|還原全域範圍|Restore global range|全体範囲に戻す|전체 범위 복원|Вернуть общий диапазон|Globalen Bereich wiederherstellen|Rétablir la plage globale|Restaurar intervalo global|Intervallum commune restituere
+暂未开放|尚未開放|Not yet available|準備中|준비 중|Пока недоступно|Noch nicht verfügbar|Pas encore disponible|Aún no disponible|Nondum praesto
+用逗号或换行分隔，自动去重|以逗號或換行分隔，自動去重|Separate by comma or newline. Duplicates are removed.|カンマまたは改行で区切り、重複を除去|쉼표나 줄바꿈으로 구분, 중복 자동 제거|Разделяйте запятыми или строками. Повторы удаляются.|Komma oder neue Zeile. Duplikate werden entfernt.|Virgule ou retour à la ligne. Doublons supprimés.|Separa con comas o saltos de línea. Se eliminan duplicados.|Virgulis vel lineis separa. Repetita omittuntur.
+画师牌库|繪師牌庫|Artist pool|作家リスト|작가 목록|Набор художников|Künstlerliste|Liste d’artistes|Lista de artistas|Index artificum
+简写|簡寫|Shortcut|略称|약어|Сокращение|Kürzel|Abréviation|Abreviatura|Compendium
+简写不能包含英文逗号。|簡寫不可包含半形逗號。|Shortcuts cannot contain commas.|略称に半角カンマは使えません。|약어에 쉼표를 넣을 수 없습니다.|Сокращения не должны содержать запятые.|Keine Kommas im Kürzel.|L’abréviation ne peut contenir de virgule.|La abreviatura no admite comas.|Compendium virgulam habere nequit.
+请补全或删除未填完整的条目。|請補齊或刪除不完整的項目。|Complete or remove unfinished entries.|未入力の項目を補完または削除してください。|미완성 항목을 완성하거나 삭제하세요.|Заполните или удалите неполные строки.|Unvollständige Einträge ergänzen oder löschen.|Complétez ou supprimez les entrées incomplètes.|Completa o elimina las entradas incompletas.|Partes imperfectas comple aut dele.
+风格开头|風格開頭|Start of style|スタイルの先頭|스타일 앞|В начало стиля|Stilanfang|Début du style|Inicio del estilo|Initium stili
+风格预览|風格預覽|Style preview|スタイルプレビュー|스타일 미리보기|Просмотр стиля|Stilvorschau|Aperçu du style|Vista previa del estilo|Praevisio stili
+2  描述画面|2  描述畫面|2  Describe the scene|2  場面を説明|2  장면 설명|2  Опишите сцену|2  Szene beschreiben|2  Décrire la scène|2  Describe la escena|2  Scaenam describe
+3  检查消耗再生成|3  確認消耗再生成|3  Check cost and generate|3  消費量を確認して生成|3  비용 확인 후 생성|3  Проверьте стоимость и создайте|3  Kosten prüfen und erstellen|3  Vérifier le coût puis générer|3  Revisa el coste y genera|3  Sumptum inspice et genera
+填入示例，暂不生成|填入範例，暫不生成|Insert example without generating|例だけを入力|생성 없이 예시 입력|Вставить пример без генерации|Beispiel ohne Generierung einfügen|Insérer l’exemple sans générer|Insertar ejemplo sin generar|Exemplum tantum inserere
+搜索功能或关键词|搜尋功能或關鍵字|Search features or keywords|機能やキーワードを検索|기능 또는 키워드 검색|Поиск функций или слов|Funktionen oder Begriffe suchen|Chercher une fonction ou un mot-clé|Buscar funciones o palabras clave|Munera vel verba quaerere
+无法打开链接，请检查浏览器设置。|無法開啟連結，請檢查瀏覽器設定。|Cannot open link. Check browser settings.|リンクを開けません。ブラウザ設定を確認してください。|링크를 열 수 없습니다. 브라우저 설정을 확인하세요.|Ссылка не открывается. Проверьте браузер.|Link nicht geöffnet. Browsereinstellungen prüfen.|Lien inaccessible. Vérifiez les réglages du navigateur.|No se abre el enlace. Revisa el navegador.|Nexus aperiri nequit. Optiones navigatoris inspice.
+鸣谢|致謝|Credits|謝辞|감사의 말|Благодарности|Danksagung|Remerciements|Créditos|Gratiae
+保存目录|儲存目錄|Save folder|保存フォルダ|저장 폴더|Папка сохранения|Speicherordner|Dossier de sauvegarde|Carpeta de destino|Index ad servandum
+停止|停止|Stop|停止|중지|Остановить|Anhalten|Arrêter|Detener|Sistere
+导入历史图片|匯入歷史圖片|Import image history|履歴画像を読み込む|이미지 기록 불러오기|Импорт истории|Bildverlauf importieren|Importer l’historique|Importar historial|Historiam imaginum importare
+扫描|掃描|Scan|スキャン|스캔|Сканировать|Durchsuchen|Analyser|Explorar|Explorare
+按文件名或日期筛选|依檔名或日期篩選|Filter by filename or date|ファイル名または日付で絞り込み|파일명 또는 날짜 필터|Фильтр по имени или дате|Nach Dateiname oder Datum filtern|Filtrer par nom ou date|Filtrar por nombre o fecha|Nomine vel die seligere
+清空选择|清除選取|Clear selection|選択解除|선택 해제|Снять выделение|Auswahl aufheben|Désélectionner|Quitar selección|Selectionem tollere
+选中匹配项|選取符合項目|Select matches|一致項目を選択|일치 항목 선택|Выбрать совпадения|Treffer auswählen|Sélectionner les correspondances|Seleccionar coincidencias|Congruentia eligere
+扫描并导入外部历史|掃描並匯入外部歷史紀錄|Scan and import external history|外部履歴を検索して読み込む|외부 기록 스캔 및 가져오기|Найти и импортировать историю|Externen Verlauf suchen und importieren|Analyser et importer l’historique externe|Explorar e importar historial externo|Historiam externam explorare et importare
+未另存的结果将无法恢复。|未另存的結果將無法復原。|Unsaved results cannot be recovered.|未保存の結果は復元できません。|저장하지 않은 결과는 복구할 수 없습니다.|Несохранённые результаты нельзя восстановить.|Ungespeicherte Ergebnisse gehen verloren.|Les résultats non enregistrés seront perdus.|No podrás recuperar los resultados sin guardar.|Exitus non servati restitui nequeunt.
+清除本次所有临时图片？|清除本次所有暫存圖片？|Clear all temporary images from this session?|今回の一時画像をすべて削除しますか？|이번 세션의 임시 이미지를 모두 지울까요?|Очистить временные изображения сеанса?|Alle temporären Sitzungsbilder löschen?|Effacer les images temporaires de cette session ?|¿Borrar las imágenes temporales de esta sesión?|Omnes huius sessionis imagines temporarias delere?
+另存预览|另存預覽|Save preview as|プレビューを別名保存|미리보기 다른 이름으로 저장|Сохранить предпросмотр как|Vorschau speichern unter|Enregistrer l’aperçu sous|Guardar vista previa como|Praevisionem aliter servare
+应用并预览|套用並預覽|Apply and preview|適用してプレビュー|적용 후 미리보기|Применить и просмотреть|Anwenden und anzeigen|Appliquer et prévisualiser|Aplicar y previsualizar|Adhibere et praevidere
+操作|操作|Action|操作|작업|Действие|Aktion|Action|Acción|Actio
+编辑及另存|編輯及另存|Edit and save as|編集して別名保存|편집 후 다른 이름으로 저장|Изменить и сохранить как|Bearbeiten und speichern unter|Modifier et enregistrer sous|Editar y guardar como|Mutare et aliter servare
+切回应用模型目录|改回應用程式模型目錄|Use app model folder|アプリのモデルフォルダに戻す|앱 모델 폴더로 전환|Использовать папку приложения|Modellordner der App verwenden|Utiliser le dossier des modèles de l’appli|Usar carpeta de modelos de la aplicación|Indicem exemplarium applicationis adhibere
+反推模型来源|反推模型來源|Tagger model source|タグ推定モデルの場所|태그 추론 모델 출처|Источник модели распознавания|Quelle der Tag-Erkennung|Source du modèle de tags|Origen del modelo de etiquetas|Fons exemplaris notarum
+发往重绘时同时载入底图|傳送至重繪時一併載入底圖|Load source when sending to redraw|再描画時に元画像も読み込む|다시 그리기로 보낼 때 원본도 로드|Загрузить оригинал при передаче на перерисовку|Vorlage zum Neuzeichnen mitladen|Charger aussi la source pour la retouche|Cargar la imagen al enviar a redibujar|Imaginem quoque ad delineandum mittere
+尚未设置模型位置|尚未設定模型位置|No model location set|モデルの場所が未設定です|모델 위치 미설정|Путь к модели не задан|Kein Modellpfad eingestellt|Emplacement du modèle non défini|Ubicación del modelo sin definir|Locus exemplaris nondum constitutus
+已复制|已複製|Copied|コピーしました|복사됨|Скопировано|Kopiert|Copié|Copiado|Exscriptum
+恢复内嵌精确参考|還原內嵌精確參考|Restore embedded precise references|埋め込み精密参照を復元|내장 정밀 참조 복원|Восстановить встроенные референсы|Eingebettete Referenzen wiederherstellen|Restaurer les références intégrées|Restaurar referencias incrustadas|Exempla insita restituere
+收起原始数据|收合原始資料|Hide raw data|元データを隠す|원본 데이터 숨기기|Скрыть исходные данные|Rohdaten ausblenden|Masquer les données brutes|Ocultar datos originales|Data rudia celare
+暂停|暫停|Pause|一時停止|일시 정지|Пауза|Pausieren|Pause|Pausar|Intermittere
+查看原始数据|檢視原始資料|Show raw data|元データを表示|원본 데이터 보기|Показать исходные данные|Rohdaten anzeigen|Afficher les données brutes|Mostrar datos originales|Data rudia ostendere
+标签筛选|標籤篩選|Tag filters|タグ絞り込み|태그 필터|Фильтры тегов|Tag-Filter|Filtres de tags|Filtros de etiquetas|Notae seligendae
+模型管理|模型管理|Manage models|モデル管理|모델 관리|Управление моделями|Modelle verwalten|Gérer les modèles|Gestionar modelos|Exemplaria administrare
+添加最高分评级标签|加入最高分評級標籤|Add highest-scoring rating tag|最高得点の評価タグを追加|최고 점수 등급 태그 추가|Добавить тег лучшей оценки|Bestbewertetes Einstufungs-Tag ergänzen|Ajouter le tag de classement le mieux noté|Añadir etiqueta de clasificación con mayor puntuación|Notam aestimationis maximae addere
+清空检视|清空檢視|Clear inspector|検査内容をクリア|검사 내용 비우기|Очистить просмотр|Inspektor leeren|Vider l’inspecteur|Vaciar inspector|Inspectorem vacuare
+生成页保留当前精确参考|生成頁保留目前精確參考|Keep current precise references|現在の精密参照を保持|현재 정밀 참조 유지|Сохранить текущие точные референсы|Aktuelle Referenzen beibehalten|Garder les références précises actuelles|Mantener referencias precisas actuales|Exempla exacta praesentia servare
+读取图片中的生成参数|讀取圖片中的生成參數|Read generation settings from image|画像から生成設定を読み込む|이미지에서 생성 설정 읽기|Прочитать параметры из изображения|Einstellungen aus Bild lesen|Lire les paramètres de l’image|Leer ajustes de la imagen|Optiones ex imagine legere
+追加到正面|附加至正面|Append to positive prompt|正のプロンプトに追加|긍정 프롬프트에 추가|Добавить к основному запросу|An positiven Prompt anhängen|Ajouter au prompt positif|Añadir al prompt positivo|Praecepto positivo addere
+选择已有模型目录|選擇現有模型目錄|Select existing model folder|既存のモデルフォルダを選択|기존 모델 폴더 선택|Выбрать папку с моделями|Vorhandenen Modellordner wählen|Choisir le dossier des modèles existants|Elegir carpeta de modelos existente|Indicem exemplarium eligere
+选择目录并下载|選擇目錄並下載|Choose folder and download|フォルダを選んでダウンロード|폴더 선택 후 다운로드|Выбрать папку и скачать|Ordner wählen und herunterladen|Choisir le dossier et télécharger|Elegir carpeta y descargar|Indicem eligere et deponere
+重新反推|重新反推|Tag again|タグを再推定|태그 다시 추론|Распознать повторно|Tags erneut erkennen|Relancer la détection|Volver a etiquetar|Notas iterum deducere
+HTTPS 基础地址|HTTPS 基底網址|HTTPS base URL|HTTPS ベース URL|HTTPS 기본 URL|Базовый URL HTTPS|HTTPS-Basis-URL|URL de base HTTPS|URL base HTTPS|URL fundamentalis HTTPS
+开发日志|開發日誌|Developer log|開発ログ|개발 로그|Журнал разработчика|Entwicklerprotokoll|Journal de développement|Registro de desarrollo|Acta programmatoris
+本机 HTTP 代理端口|本機 HTTP 代理連接埠|Local HTTP proxy port|ローカル HTTP プロキシポート|로컬 HTTP 프록시 포트|Порт локального HTTP-прокси|Lokaler HTTP-Proxy-Port|Port du proxy HTTP local|Puerto proxy HTTP local|Portus procuratoris HTTP localis
+清空日志|清空日誌|Clear log|ログを消去|로그 지우기|Очистить журнал|Protokoll leeren|Vider le journal|Vaciar registro|Acta delere
+生图服务|生圖服務|Image generation service|画像生成サービス|이미지 생성 서비스|Сервис генерации|Bildgenerierungsdienst|Service de génération|Servicio de generación|Ministerium imaginum
+确认切换生图服务？|確認切換生圖服務？|Switch generation service?|生成サービスを切り替えますか？|생성 서비스를 전환할까요?|Сменить сервис генерации?|Generierungsdienst wechseln?|Changer de service de génération ?|¿Cambiar servicio de generación?|Ministerium mutare?
+自定义接口专用密钥|自訂介面專用金鑰|Key for custom API only|カスタム API 専用キー|사용자 지정 API 전용 키|Отдельный ключ своего API|Eigener API-Schlüssel|Clé dédiée à l’API personnalisée|Clave exclusiva de la API personalizada|Clavis API propriae
+记录最近 100 条请求|記錄最近 100 筆請求|Log last 100 requests|直近 100 件のリクエストを記録|최근 요청 100개 기록|Записывать последние 100 запросов|Letzte 100 Anfragen protokollieren|Consigner les 100 dernières requêtes|Registrar las últimas 100 solicitudes|Ultimas centum petitiones scribere
+内置模型|內建模型|Built-in model|内蔵モデル|내장 모델|Встроенная модель|Integriertes Modell|Modèle intégré|Modelo integrado|Exemplar insitum
+取消校验|取消驗證|Cancel verification|検証を中止|검증 취소|Отменить проверку|Prüfung abbrechen|Annuler la vérification|Cancelar verificación|Probationem omittere
+取消选择|取消選擇|Deselect|選択を解除|선택 해제|Снять выбор|Abwählen|Désélectionner|Deseleccionar|Selectionem tollere
+自定义 ONNX|自訂 ONNX|Custom ONNX|カスタム ONNX|사용자 지정 ONNX|Свой ONNX|Eigenes ONNX|ONNX personnalisé|ONNX personalizado|ONNX proprium
+选择 ONNX 模型目录|選擇 ONNX 模型目錄|Choose ONNX model folder|ONNX モデルフォルダを選択|ONNX 모델 폴더 선택|Выбрать папку ONNX|ONNX-Modellordner wählen|Choisir le dossier ONNX|Elegir carpeta ONNX|Indicem ONNX eligere
+正在申请 Root 权限…|正在請求 Root 權限…|Requesting root access…|Root 権限を要求中…|Root 권한 요청 중…|Запрос root-доступа…|Root-Zugriff anfordern…|Demande d’accès root…|Solicitando acceso root…|Aditus root petitur…
+从预设开始|從預設開始|Start from preset|プリセットから開始|프리셋으로 시작|Начать с шаблона|Mit Vorlage beginnen|Partir d’un préréglage|Empezar con preajuste|A praefinitis incipere
+保存当前效果链|儲存目前效果鏈|Save effect chain|エフェクト列を保存|효과 체인 저장|Сохранить цепочку эффектов|Effektkette speichern|Enregistrer la chaîne d’effets|Guardar cadena de efectos|Seriem effectuum servare
+保留当前效果和已保存的预设。|保留目前效果和已存預設。|Current effects and saved presets will be kept.|現在の効果と保存済みプリセットは残ります。|현재 효과와 저장된 프리셋은 유지됩니다.|Эффекты и сохранённые шаблоны останутся.|Effekte und gespeicherte Vorlagen bleiben erhalten.|Les effets et préréglages enregistrés seront conservés.|Se conservarán los efectos y preajustes guardados.|Effectus et praefinita servata manebunt.
+取消处理|取消處理|Cancel processing|処理を中止|처리 취소|Прервать обработку|Verarbeitung abbrechen|Annuler le traitement|Cancelar procesamiento|Tractationem interrumpere
+存入临时图库|存入暫存圖庫|Save to temporary gallery|一時ギャラリーに保存|임시 갤러리에 저장|Сохранить во временную галерею|In temporärer Galerie speichern|Enregistrer dans la galerie temporaire|Guardar en galería temporal|In pinacotheca temporaria servare
+存入图库|存入圖庫|Save to gallery|ギャラリーに保存|갤러리에 저장|Сохранить в галерею|In Galerie speichern|Enregistrer dans la galerie|Guardar en galería|In pinacotheca servare
+导出当前链|匯出目前效果鏈|Export effect chain|エフェクト列を書き出す|효과 체인 내보내기|Экспорт цепочки|Effektkette exportieren|Exporter la chaîne|Exportar cadena|Seriem exportare
+当前图片和已保存的预设会保留。|目前圖片及已存預設會保留。|The image and saved presets will be kept.|画像と保存済みプリセットは残ります。|이미지와 저장된 프리셋은 유지됩니다.|Изображение и шаблоны останутся.|Bild und gespeicherte Vorlagen bleiben erhalten.|L’image et les préréglages seront conservés.|Se conservarán la imagen y los preajustes guardados.|Imago et praefinita servata manebunt.
+当前预设|目前預設|Current preset|現在のプリセット|현재 프리셋|Текущий шаблон|Aktuelle Vorlage|Préréglage actuel|Preajuste actual|Praefinitum praesens
+恢复此效果默认值|還原此效果預設值|Reset effect|効果をリセット|효과 초기화|Сбросить эффект|Effekt zurücksetzen|Réinitialiser l’effet|Restablecer efecto|Effectum restituere
+清空效果链？|清空效果鏈？|Clear all effects?|効果をすべて消去しますか？|효과 체인을 비울까요?|Очистить цепочку эффектов?|Effektkette leeren?|Vider la chaîne d’effets ?|¿Vaciar cadena de efectos?|Seriem effectuum delere?
+交互|互動|Interaction|相互作用|상호작용|Взаимодействие|Interaktion|Interaction|Interacción|Commercium
+写入正面|寫入正面|Insert in positive prompt|正のプロンプトに挿入|긍정 프롬프트에 삽입|Вставить в основной запрос|In positiven Prompt einfügen|Insérer dans le prompt positif|Insertar en prompt positivo|Praecepto positivo inserere
+原文|原文|Original text|原文|원문|Исходный текст|Originaltext|Texte original|Texto original|Textus primus
+原格式|原格式|Source format|元の形式|원본 형식|Исходный формат|Quellformat|Format source|Formato original|Forma prior
+复制结果|複製結果|Copy result|結果をコピー|결과 복사|Копировать результат|Ergebnis kopieren|Copier le résultat|Copiar resultado|Exitum exscribere
+批量转换全部提示词|批次轉換全部提示詞|Convert all prompts|すべてのプロンプトを変換|모든 프롬프트 변환|Преобразовать все запросы|Alle Prompts konvertieren|Convertir tous les prompts|Convertir todos los prompts|Omnia praecepta convertere
+提高权重|提高權重|Increase weight|重みを上げる|가중치 높이기|Увеличить вес|Gewicht erhöhen|Augmenter le poids|Aumentar peso|Pondus augere
+自动高度|自動高度|Auto height|高さを自動調整|자동 높이|Автовысота|Automatische Höhe|Hauteur automatique|Altura automática|Altitudo automatica
+转换为|轉換為|Convert to|変換先|변환 대상|Преобразовать в|Konvertieren in|Convertir en|Convertir a|Convertere in
+降低权重|降低權重|Decrease weight|重みを下げる|가중치 낮추기|Уменьшить вес|Gewicht verringern|Diminuer le poids|Disminuir peso|Pondus minuere
+高度|高度|Height|高さ|높이|Высота|Höhe|Hauteur|Altura|Altitudo
+取消生成|取消生成|Cancel generation|生成を中止|생성 취소|Отменить генерацию|Generierung abbrechen|Annuler la génération|Cancelar generación|Generationem interrumpere
+生成提示词|生成提示詞|Generate prompt|プロンプト生成|프롬프트 생성|Создать запрос|Prompt erzeugen|Générer un prompt|Generar prompt|Praeceptum generare
+生成结果|生成結果|Generated result|生成結果|생성 결과|Результат генерации|Ergebnis|Résultat généré|Resultado generado|Exitus generatus
+画面描述|畫面描述|Scene description|場面の説明|장면 설명|Описание сцены|Szenenbeschreibung|Description de la scène|Descripción de escena|Descriptio scaenae
+画面描述最多 12000 字|畫面描述最多 12000 字|Up to 12,000 characters|最大 12,000 文字|최대 12,000자|До 12 000 символов|Bis zu 12.000 Zeichen|12 000 caractères maximum|Máximo 12.000 caracteres|Ad 12 000 litteras
+输入角色、场景或想法…|輸入角色、場景或想法…|Characters, scene or ideas…|キャラクター、場面、アイデア…|캐릭터, 장면 또는 아이디어…|Персонажи, сцена или идеи…|Figuren, Szene oder Ideen…|Personnages, scène ou idées…|Personajes, escena o ideas…|Personae, scaena vel cogitationes…
+使用当前模型的参考设置|使用目前模型的參考設定|Use current model’s reference settings|現在のモデルの参照設定を使用|현재 모델 참조 설정 사용|Настройки референсов текущей модели|Referenzeinstellungen des Modells nutzen|Utiliser les références du modèle actuel|Usar ajustes de referencia del modelo actual|Optiones exempli praesentis adhibere
+在本机编辑效果链|在本機編輯效果鏈|Edit effects on device|端末でエフェクトを編集|기기에서 효과 편집|Изменить эффекты на устройстве|Effekte auf dem Gerät bearbeiten|Modifier les effets sur l’appareil|Editar efectos en el dispositivo|Effectus hic mutare
+检视与导入提示词|檢視與匯入提示詞|Inspect and import prompts|プロンプトを確認して読み込む|프롬프트 검사 및 가져오기|Просмотреть и импортировать запросы|Prompts prüfen und importieren|Inspecter et importer les prompts|Inspeccionar e importar prompts|Praecepta inspicere et importare
+添加为精确参考|新增為精確參考|Add as precise reference|精密参照に追加|정밀 참조로 추가|Добавить как точный референс|Als präzise Referenz hinzufügen|Ajouter comme référence précise|Añadir como referencia precisa|Ut exemplum exactum addere
+载入底图后编辑遮罩或整图降噪|載入底圖後編輯遮罩或整圖降噪|Edit a mask or denoise the whole image|マスク編集または画像全体のノイズ除去|마스크 편집 또는 전체 노이즈 제거|Изменить маску или убрать шум|Maske bearbeiten oder Bild entrauschen|Modifier le masque ou débruiter l’image|Editar máscara o reducir ruido|Personam mutare vel strepitum minuere
+选择图片用途|選擇圖片用途|Use image for|画像の用途|이미지 용도 선택|Назначение изображения|Bild verwenden für|Utiliser l’image pour|Usar imagen para|Usus imaginis
+选择本地模型或官方超分|選擇本機模型或官方放大|Use local or NovelAI upscaling|端末内または公式の拡大を選択|기기 또는 공식 업스케일 선택|Увеличить локально или через NovelAI|Lokal oder mit NovelAI skalieren|Agrandir localement ou via NovelAI|Ampliar localmente o con NovelAI|Hic vel per NovelAI amplificare
+CFG 再缩放|CFG 再縮放|CFG rescale|CFG 再調整|CFG 재조정|Масштаб CFG|CFG-Skalierung|Rééchelle CFG|Reescalado CFG|Scala CFG
+不透明度（%）|不透明度（%）|Opacity (%)|不透明度（%）|불투명도 (%)|Непрозрачность (%)|Deckkraft (%)|Opacité (%)|Opacidad (%)|Opacitas (%)
+提示词|提示詞|Prompt|プロンプト|프롬프트|Запрос|Prompt|Prompt|Prompt|Praeceptum
+显示|顯示|Display|表示|표시|Отображение|Anzeige|Affichage|Visualización|Aspectus
+移动时锁定水平或垂直方向|移動時鎖定水平或垂直方向|Lock movement to one axis|移動を水平または垂直に固定|이동 방향을 한 축으로 고정|Фиксировать ось перемещения|Bewegung auf eine Achse begrenzen|Verrouiller le déplacement sur un axe|Bloquear el movimiento a un eje|Motum uni axi alligare
+V5 局部重绘会忽略精确参考图。|V5 局部重繪會忽略精確參考圖。|V5 inpainting ignores precise references.|V5 部分再描画では精密参照を使用しません。|V5 인페인팅은 정밀 참조를 무시합니다.|V5 не использует точные референсы при дорисовке.|V5-Inpainting ignoriert präzise Referenzen.|La retouche V5 ignore les références précises.|El retoque V5 ignora las referencias precisas.|V5 in delineatione partiali exempla exacta omittit.
+上一张结果|上一張結果|Previous result|前の結果|이전 결과|Предыдущий результат|Vorheriges Ergebnis|Résultat précédent|Resultado anterior|Exitus prior
+下一张结果|下一張結果|Next result|次の結果|다음 결과|Следующий результат|Nächstes Ergebnis|Résultat suivant|Resultado siguiente|Exitus proximus
+切换遮罩显示|切換遮罩顯示|Toggle mask|マスク表示切替|마스크 표시 전환|Показать или скрыть маску|Maske ein-/ausblenden|Afficher ou masquer le masque|Mostrar u ocultar máscara|Personam ostendere vel celare
+替换当前工作区？|取代目前工作區？|Replace current workspace?|現在の作業領域を置き換えますか？|현재 작업 공간을 교체할까요?|Заменить рабочую область?|Arbeitsbereich ersetzen?|Remplacer l’espace actuel ?|¿Reemplazar espacio actual?|Aream praesentem mutare?
+本次结果|本次結果|Current result|今回の結果|현재 결과|Текущий результат|Aktuelles Ergebnis|Résultat actuel|Resultado actual|Exitus praesens
+重绘菜单|重繪選單|Redraw menu|再描画メニュー|다시 그리기 메뉴|Меню перерисовки|Retuschemenü|Menu de retouche|Menú de retoque|Tabula delineationis
+使用 NovelAI 官方超分？|使用 NovelAI 官方放大？|Upscale with NovelAI?|NovelAI で拡大しますか？|NovelAI로 확대할까요?|Увеличить через NovelAI?|Mit NovelAI vergrößern?|Agrandir via NovelAI ?|¿Ampliar con NovelAI?|Per NovelAI amplificare?
+全屏对比|全螢幕比較|Compare full screen|全画面で比較|전체 화면 비교|Сравнить на весь экран|Vollbildvergleich|Comparer en plein écran|Comparar a pantalla completa|Toto velo conferre
+取消超分|取消放大|Cancel upscale|拡大中止|업스케일 취소|Отменить увеличение|Skalierung abbrechen|Annuler l’agrandissement|Cancelar ampliación|Amplificationem sistere
+查看超分结果|檢視放大結果|View upscale result|拡大結果を見る|업스케일 결과 보기|Посмотреть увеличенное изображение|Skalierungsergebnis ansehen|Voir l’agrandissement|Ver ampliación|Imaginem auctam videre
+正在取消…|正在取消…|Cancelling…|中止中…|취소 중…|Отмена…|Abbruch…|Annulation…|Cancelando…|Sistitur…
+用结果继续超分|以結果繼續放大|Upscale the result again|結果をさらに拡大|결과 다시 확대|Ещё увеличить результат|Ergebnis erneut skalieren|Agrandir à nouveau le résultat|Volver a ampliar el resultado|Exitum iterum amplificare
+确认上传|確認上傳|Confirm upload|アップロードを確認|업로드 확인|Подтвердить отправку|Upload bestätigen|Confirmer l’envoi|Confirmar envío|Missionem confirmare
+超分结果|放大結果|Upscale result|拡大結果|업스케일 결과|Результат увеличения|Skalierungsergebnis|Résultat de l’agrandissement|Resultado ampliado|Imago amplificata
+仅保存|僅儲存|Save only|保存のみ|저장만|Только сохранить|Nur speichern|Enregistrer seulement|Solo guardar|Servare tantum
+停用|停用|Disable|無効化|비활성화|Отключить|Deaktivieren|Désactiver|Desactivar|Inactivum facere
+全部|全部|All|すべて|전체|Все|Alle|Tout|Todo|Omnia
+全部停用|全部停用|Disable all|すべて無効化|모두 비활성화|Отключить все|Alle deaktivieren|Tout désactiver|Desactivar todo|Omnia inactiva facere
+启用迁移|啟用轉移|Enable transfer|転送を有効化|전송 활성화|Включить перенос|Übertragung aktivieren|Activer le transfert|Activar transferencia|Translationem adhibere
+导出时附带图片与缩略图|匯出時附上圖片與縮圖|Export with image and thumbnail|画像とサムネイルを含めて出力|이미지와 썸네일 포함 내보내기|Включить изображение и миниатюру|Bild und Vorschaubild einschließen|Inclure l’image et sa miniature|Incluir imagen y miniatura|Imaginem et imagunculam exportare
+搜索文件名或图片标识|搜尋檔名或圖片識別碼|Search filename or image ID|ファイル名または画像 ID で検索|파일명 또는 이미지 ID 검색|Поиск по имени или ID изображения|Nach Dateiname oder Bild-ID suchen|Chercher par nom ou ID d’image|Buscar por nombre o ID de imagen|Nomen vel indicem imaginis quaerere
+更新并启用|更新並啟用|Update and enable|更新して有効化|업데이트 후 활성화|Обновить и включить|Aktualisieren und aktivieren|Mettre à jour et activer|Actualizar y activar|Renovare et adhibere
+查看|檢視|View|表示|보기|Просмотр|Anzeigen|Voir|Ver|Videre
+氛围详情|氛圍詳情|Vibe details|Vibe の詳細|Vibe 세부 정보|Данные Vibe|Vibe-Details|Détails Vibe|Detalles de Vibe|De Vibe
+目标模型|目標模型|Target model|対象モデル|대상 모델|Целевая модель|Zielmodell|Modèle cible|Modelo de destino|Exemplar destinatum
+迁移强度|轉移強度|Transfer strength|転送強度|전송 강도|Сила переноса|Übertragungsstärke|Force du transfert|Intensidad de transferencia|Vis translationis
+返回列表|返回清單|Back to list|一覧に戻る|목록으로|К списку|Zur Liste|Retour à la liste|Volver a la lista|Ad indicem redire
+选择|選擇|Select|選択|선택|Выбрать|Auswählen|Choisir|Elegir|Eligere
+预编码|預先編碼|Pre-encode|事前エンコード|사전 인코딩|Предкодирование|Vorkodieren|Préencoder|Precodificar|Praecodificare
+上一页|上一頁|Previous page|前のページ|이전 페이지|Предыдущая страница|Vorherige Seite|Page précédente|Página anterior|Pagina prior
+下一页|下一頁|Next page|次のページ|다음 페이지|Следующая страница|Nächste Seite|Page suivante|Página siguiente|Pagina proxima
+候选词|候選詞|Candidate terms|候補語|후보 단어|Варианты|Vorschläge|Termes possibles|Términos candidatos|Verba eligenda
+复用变量|重複使用變數|Reuse variable|変数を再使用|변수 재사용|Повторно использовать переменную|Variable wiederverwenden|Réutiliser la variable|Reutilizar variable|Variabile iterum adhibere
+多抽次数或变量名（选填）|抽取次數或變數名稱（選填）|Draw count or variable name (optional)|抽選回数または変数名（任意）|추첨 횟수 또는 변수 이름 (선택)|Число выборок или имя переменной (необязательно)|Anzahl oder Variablenname (optional)|Nombre de tirages ou variable (facultatif)|Cantidad o variable (opcional)|Numerus sortium vel nomen variabilis (ad libitum)
+插入|插入|Insert|挿入|삽입|Вставить|Einfügen|Insérer|Insertar|Inserere
+搜索词库名或目录|搜尋詞庫名稱或目錄|Search lists or folders|リストまたはフォルダを検索|목록 또는 폴더 검색|Поиск по списку или папке|Listen oder Ordner suchen|Chercher une liste ou un dossier|Buscar listas o carpetas|Indices vel locos quaerere
+放弃未保存的修改？|捨棄未儲存的變更？|Discard unsaved changes?|未保存の変更を破棄しますか？|저장하지 않은 변경 사항을 버릴까요?|Отменить несохранённые изменения?|Ungespeicherte Änderungen verwerfen?|Abandonner les modifications non enregistrées ?|¿Descartar cambios sin guardar?|Mutationes non servatas omittere?
+新建|新增|New|新規|새로 만들기|Создать|Neu|Nouveau|Nuevo|Novum
+新建词库|新增詞庫|New word list|単語リストを作成|새 단어 목록|Создать список слов|Neue Wortliste|Nouvelle liste de mots|Nueva lista de palabras|Novus index verborum
+继续编辑|繼續編輯|Keep editing|編集を続ける|편집 계속|Продолжить редактирование|Weiter bearbeiten|Continuer à modifier|Seguir editando|Pergere mutare
+编辑词库|編輯詞庫|Edit word list|単語リストを編集|단어 목록 편집|Изменить список слов|Wortliste bearbeiten|Modifier la liste de mots|Editar lista de palabras|Indicem verborum mutare
+词库名，如 服饰/配色|詞庫名，如 服飾/配色|List name, e.g. outfit/colors|リスト名（例：衣装/配色）|목록 이름, 예: 의상/색상|Имя списка, например одежда/цвета|Listenname, z. B. Kleidung/Farben|Nom, ex. tenue/couleurs|Nombre, p. ej. ropa/colores|Nomen, e.g. vestis/colores
+生成|生成|Generate|生成|생성|Создать|Erstellen|Générer|Generar|Generare
+超分|超解析度|Upscale|拡大|업스케일|Увеличение|Vergrößern|Agrandir|Ampliar|Amplificare
+开始超分|開始放大|Start upscaling|拡大開始|업스케일 시작|Начать увеличение|Vergrößerung starten|Lancer l’agrandissement|Iniciar ampliación|Amplificationem incipere
+超分设置|放大設定|Upscale settings|拡大設定|업스케일 설정|Настройки увеличения|Skalierungseinstellungen|Paramètres d’agrandissement|Ajustes de ampliación|Optiones amplificationis
+发送到超分|傳送至放大工具|Send to upscaler|拡大に送る|업스케일로 보내기|Отправить на увеличение|Zum Vergrößern senden|Envoyer vers l’agrandissement|Enviar a ampliar|Ad amplificationem mittere
+本地模型|本機模型|Local model|端末内モデル|로컬 모델|Локальная модель|Lokales Modell|Modèle local|Modelo local|Exemplar locale
+生成后自动超分|生成後自動放大|Upscale after generation|生成後に自動拡大|생성 후 자동 업스케일|Увеличивать после генерации|Nach Erstellung vergrößern|Agrandir après génération|Ampliar tras generar|Post generationem amplificare
+生成后自动后期|生成後自動後製|Apply effects after generation|生成後に自動加工|생성 후 효과 자동 적용|Эффекты после генерации|Effekte nach Erstellung|Effets après génération|Efectos tras generar|Effectus post generationem
+后期预设|後製預設|Effect preset|加工プリセット|효과 프리셋|Шаблон эффектов|Effektvorlage|Préréglage d’effets|Preajuste de efectos|Effectus praefinitus
+上次种子|上次種子|Last seed|前回のシード|이전 시드|Прошлое зерно|Letzter Seed|Dernière graine|Última semilla|Semen prius
+重绘强度|重繪強度|Redraw strength|再描画の強度|다시 그리기 강도|Сила перерисовки|Retuschestärke|Force de retouche|Intensidad de retoque|Vis delineationis
+开始反推|開始反推|Start tagging|タグを推定|태그 추론 시작|Определить теги|Tags erkennen|Détecter les tags|Detectar etiquetas|Notas deducere
+返回生成|返回生成|Back to generator|生成画面に戻る|생성으로 돌아가기|К генератору|Zur Generierung|Retour au générateur|Volver al generador|Ad generationem redire
+独立随机风格词|獨立隨機風格詞|Separate style draws|独立したスタイル抽選|독립 스타일 추첨|Отдельный выбор стиля|Separate Stilauswahl|Tirage de style distinct|Sorteo de estilo independiente|Stilos separatim sortiri
+正面开头|正面開頭|Start of positive prompt|正のプロンプトの先頭|긍정 프롬프트 앞|В начало основного запроса|Anfang des positiven Prompts|Début du prompt positif|Inicio del prompt positivo|Initium praecepti positivi
+负面开头|負面開頭|Start of negative prompt|負のプロンプトの先頭|부정 프롬프트 앞|В начало негативного запроса|Anfang des negativen Prompts|Début du prompt négatif|Inicio del prompt negativo|Initium praecepti negativi
+角色置信度阈值|角色信心閾值|Character confidence threshold|キャラクター信頼度しきい値|캐릭터 신뢰도 임계값|Порог уверенности для персонажей|Konfidenzschwelle für Figuren|Seuil de confiance des personnages|Umbral de confianza de personajes|Limen fiduciae personae
+角色提示词|角色提示詞|Character prompt|キャラクタープロンプト|캐릭터 프롬프트|Запрос персонажа|Figuren-Prompt|Prompt du personnage|Prompt de personaje|Praeceptum personae
+角色负面提示词|角色負面提示詞|Negative character prompt|キャラクターのネガティブプロンプト|캐릭터 부정 프롬프트|Негативный запрос персонажа|Negativer Figuren-Prompt|Prompt négatif du personnage|Prompt negativo de personaje|Praeceptum negativum personae
+角色 + 风格|角色 + 風格|Character + style|キャラクター + スタイル|캐릭터 + 스타일|Персонаж + стиль|Figur + Stil|Personnage + style|Personaje + estilo|Persona et stilus
+添加角色 tag|加入角色標籤|Add character tags|キャラクタータグを追加|캐릭터 태그 추가|Добавить теги персонажей|Figuren-Tags hinzufügen|Ajouter les tags des personnages|Añadir etiquetas de personajes|Notas personarum addere

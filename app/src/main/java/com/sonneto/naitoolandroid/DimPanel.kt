@@ -122,7 +122,7 @@ internal fun DimPanel(vm: Studio, preview: Boolean, unprotected: Boolean) {
             }
             Spacer(Modifier.height(4.dp))
             Text(battery, fontSize = 14.sp, color = faint)
-            if (unprotected) Text("Root 防下拉未生效", fontSize = 13.sp, color = faint)
+            if (unprotected) Text(localized("Root 防下拉未生效"), fontSize = 13.sp, color = faint)
         }
     }) { children, constraints ->
         val block = children.single().measure(Constraints())

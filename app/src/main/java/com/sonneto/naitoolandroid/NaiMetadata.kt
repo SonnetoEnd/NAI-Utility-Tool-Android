@@ -240,7 +240,12 @@ internal class NaiData private constructor(
                 transparent=p.flag("tag_hint_transparent_background") ?: o.transparent,
                 straight=p.flag("straight_alpha") ?: o.straight)
         }
-        if (Part.POS in selection && pos!=null) o = o.copy(positive=pos)
+        if (source == "SD WebUI") {
+            val syntax = if (o.v3) WeightSyntax.CLASSIC else WeightSyntax.NUMERIC
+            pos = pos?.let { convertPromptWeights(it, WeightSyntax.SD, syntax) }
+            neg = neg?.let { convertPromptWeights(it, WeightSyntax.SD, syntax) }
+        }
+        if (Part.POS in selection && pos!=null) o = o.copy(positive=pos, stylePrompt="")
         if (Part.NEG in selection && neg!=null) o = o.copy(negative=neg)
         if (Part.ROLES in selection) {
             val roles = (if (append) o.roles else emptyList()) + roles(useActual)

@@ -1,10 +1,13 @@
 package com.sonneto.naitoolandroid
 
 import android.app.KeyguardManager
+import android.os.Build
 import android.os.PowerManager
 import android.view.KeyEvent
 import android.view.ViewTreeObserver
-import android.view.WindowManager
+import android.view.Window
+import android.view.WindowManager.LayoutParams
+import androidx.activity.ComponentDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
@@ -18,19 +21,51 @@ import androidx.compose.foundation.focusable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import kotlinx.coroutines.*
 
 internal data class PanelRequest(val generationId: Long?)
+
+// Compose 1.7's Dialog measures against screenHeightDp and writes that size back
+// to the window. It can exclude the camera strip even with decor fitting disabled.
+@Composable
+private fun PanelWindow(close: () -> Unit, content: @Composable (Window) -> Unit) {
+    val context = LocalContext.current
+    val parent = rememberCompositionContext()
+    val currentContent by rememberUpdatedState(content)
+    val exit by rememberUpdatedState(close)
+    DisposableEffect(context, parent) {
+        val dialog = ComponentDialog(context, android.R.style.Theme_Material_NoActionBar)
+        val window = checkNotNull(dialog.window)
+        window.setBackgroundDrawableResource(android.R.color.black)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.addFlags(LayoutParams.FLAG_SECURE or LayoutParams.FLAG_KEEP_SCREEN_ON)
+        window.attributes = window.attributes.apply {
+            width = LayoutParams.MATCH_PARENT
+            height = LayoutParams.MATCH_PARENT
+            if (Build.VERSION.SDK_INT >= 30) {
+                setFitInsetsTypes(0)
+                layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else {
+                layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.setOnCancelListener { exit() }
+        dialog.setContentView(ComposeView(dialog.context).apply {
+            setParentCompositionContext(parent)
+            setContent { currentContent(window) }
+        })
+        dialog.show()
+        onDispose { dialog.dismiss() }
+    }
+}
 
 @Composable
 internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
@@ -43,10 +78,7 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
     val root = remember(request) { vm.preferences.rootPanel }
     val guard = remember(request) { !root && vm.preferences.shadeGuard }
 
-    Dialog(onDismissRequest = close, properties = DialogProperties(
-        usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
-        dismissOnClickOutside = false, securePolicy = SecureFlagPolicy.SecureOn
-    )) {
+    PanelWindow(close) { window ->
         val view = LocalView.current
         val app = LocalContext.current.applicationContext as NaiApp
         val power = remember { app.getSystemService(PowerManager::class.java) }
@@ -56,31 +88,24 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
         var unprotected by remember { mutableStateOf(false) }
         val dim = !root && (!guard || dark || unprotected)
         val exit by rememberUpdatedState(close)
-        DisposableEffect(view, dim) {
-            val window = (view.parent as DialogWindowProvider).window
-            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (dim) DisposableEffect(view, window) {
             val original = window.attributes.screenBrightness
             val observer = view.viewTreeObserver
+            val controller = WindowCompat.getInsetsController(window, view)
+            val bars = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             val listener = ViewTreeObserver.OnWindowFocusChangeListener { focused ->
-                if (!focused) exit()
+                if (focused) controller.hide(bars) else exit()
             }
-            if (dim) {
-                vm.dimPanelVisible = true
-                // Only the dialog owns this brightness override. Never change system settings.
-                window.attributes = window.attributes.apply { screenBrightness = 0.025f }
-                WindowCompat.getInsetsController(window, view).apply {
-                    systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                    hide(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-                }
-                observer.addOnWindowFocusChangeListener(listener)
-            }
+            vm.dimPanelVisible = true
+            // Only the dialog owns this brightness override. Never change system settings.
+            window.attributes = window.attributes.apply { screenBrightness = 0.025f }
+            controller.hide(bars)
+            observer.addOnWindowFocusChangeListener(listener)
             onDispose {
-                if (dim) {
-                    vm.dimPanelVisible = false
-                    if (observer.isAlive) observer.removeOnWindowFocusChangeListener(listener)
-                    window.attributes = window.attributes.apply { screenBrightness = original }
-                }
-                window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                vm.dimPanelVisible = false
+                if (observer.isAlive) observer.removeOnWindowFocusChangeListener(listener)
+                window.attributes = window.attributes.apply { screenBrightness = original }
             }
         }
         LaunchedEffect(request, root, guard) {
@@ -128,8 +153,8 @@ internal fun PanelDialog(vm: Studio, request: PanelRequest, close: () -> Unit) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     CircularProgressIndicator()
-                    Text("正在申请 Root 权限…", color = Color.White)
-                    OutlinedButton(close) { Text("取消", color = Color.White) }
+                    Text(localized("正在申请 Root 权限…"), color = Color.White)
+                    OutlinedButton(close) { Text(localized("取消"), color = Color.White) }
                 }
             }
         }

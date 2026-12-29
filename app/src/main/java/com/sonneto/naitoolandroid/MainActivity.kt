@@ -36,10 +36,19 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 
 class MainActivity : ComponentActivity() {
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        sharedImage(intent)?.let { (application as NaiApp).studio.incoming = it }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val vm = (application as NaiApp).studio
+        if (savedInstanceState == null) sharedImage(intent)?.let { vm.incoming = it }
+        val firstUse = getSharedPreferences("welcome", MODE_PRIVATE)
+        val firstInstall = packageManager.getPackageInfo(packageName, 0).let { it.firstInstallTime == it.lastUpdateTime }
+        if (!firstInstall) firstUse.edit().putBoolean("done", true).apply()
         val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (!granted) vm.notices.trySend("未开启通知，后台进度可在生成页查看")
         }
@@ -53,7 +62,14 @@ class MainActivity : ComponentActivity() {
                     permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 }
             }
-            StudioTheme(vm.preferences) { Generator(vm) }
+            StudioTheme(vm.preferences) {
+                Generator(vm)
+                var welcome by rememberSaveable { mutableStateOf(!firstUse.getBoolean("done",false)) }
+                if (vm.ready && welcome) HelpSheet(vm, true) {
+                    firstUse.edit().putBoolean("done", true).apply()
+                    welcome = false
+                }
+            }
         }
     }
 }
@@ -124,7 +140,7 @@ val fieldShape = RoundedCornerShape(14.dp)
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                IconButton(close) { Icon(Icons.Rounded.Close, "关闭") }
+                IconButton(close) { Icon(Icons.Rounded.Close, localized("关闭")) }
             }
             content()
             Spacer(Modifier.height(12.dp))
@@ -133,9 +149,25 @@ val fieldShape = RoundedCornerShape(14.dp)
 }
 
 @Composable fun Generator(vm: Studio) {
+    LaunchedEffect(vm) {
+        if (vm.wildcards.names.isEmpty()) vm.wildcards.reload()
+    }
+    vm.incoming?.let { ReceiveImage(vm, it) }
+    if (vm.duplicate) AlertDialog({ vm.resolveDuplicate(false) }, title = { Text(localized("固定种子与上次请求重复")) },
+        text = { Text(localized("生成参数和上次发送的内容完全相同。此次尚未发送，可改用随机种子继续。")) },
+        confirmButton = { TextButton({ vm.resolveDuplicate(true) }) { Text(localized("随机种子并生成")) } },
+        dismissButton = { TextButton({ vm.resolveDuplicate(false) }) { Text(localized("取消")) } })
     var inGallery by rememberSaveable { mutableStateOf(false) }
     if (vm.inspector.visible) {
         InspectorScreen(vm) { inGallery = false }
+        return
+    }
+    if (vm.post.visible) {
+        PostScreen(vm)
+        return
+    }
+    if (vm.redraw.visible) {
+        RedrawScreen(vm)
         return
     }
     if (vm.upscale.visible) {
@@ -160,7 +192,7 @@ val fieldShape = RoundedCornerShape(14.dp)
     LaunchedEffect(vm) { for (s in vm.notices) snack.showSnackbar(s) }
     LaunchedEffect(vm.lastGenerated) {
         val id = vm.lastGenerated
-        if (id != null && newest != id) {
+        if (id != null && newest != id && vm.preferences.autoScroll) {
             focus.clearFocus()
             scroll.animateScrollTo(0)
         }
@@ -180,7 +212,7 @@ val fieldShape = RoundedCornerShape(14.dp)
                             panel = PanelRequest(vm.generationId)
                         }, contentPadding = PaddingValues(horizontal = 14.dp)) {
                             Icon(Icons.Rounded.Bedtime, null, Modifier.size(18.dp))
-                            Text(" 伪息屏")
+                            Text(localized(" 伪息屏"))
                         }
                     }
                 } else BoxWithConstraints(Modifier.weight(1f)) {
@@ -194,24 +226,26 @@ val fieldShape = RoundedCornerShape(14.dp)
                     Text(title, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                         overflow = TextOverflow.Ellipsis)
                 }
-                Surface(onClick = { sheet = if (vm.accounts.isEmpty()) "accounts" else "quota" },
+                Surface(onClick = { sheet = if (vm.network.custom) "network" else if (vm.accounts.isEmpty()) "accounts" else "quota" },
                     enabled = vm.ready, shape = RoundedCornerShape(50), color = colors.surfaceContainer) {
                     Row(Modifier.padding(horizontal = 12.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        if (vm.accounts.isEmpty()) {
+                        if (vm.network.custom) {
+                            Text(localized("自定义接口"), color = colors.primary)
+                        } else if (vm.accounts.isEmpty()) {
                             Icon(Icons.Rounded.Key, null, Modifier.size(18.dp), tint = colors.primary)
-                            Text("接入 API", fontSize = 14.sp, color = colors.primary, fontWeight = FontWeight.Medium)
+                            Text(localized("接入 API"), fontSize = 14.sp, color = colors.primary, fontWeight = FontWeight.Medium)
                         } else {
-                            Icon(Icons.Rounded.Diamond, "Anlas 总额", Modifier.size(16.dp), tint = colors.primary)
+                            Icon(Icons.Rounded.Diamond, localized("Anlas 总额"), Modifier.size(16.dp), tint = colors.primary)
                             Text(q.points.pretty(), fontSize = 13.sp)
                             Text("V5", color = colors.secondary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Text(q.percent.pretty() + "%", fontSize = 13.sp)
-                            Icon(Icons.Rounded.ExpandMore, "查看额度", Modifier.size(16.dp))
+                            Icon(Icons.Rounded.ExpandMore, localized("查看额度"), Modifier.size(16.dp))
                         }
                     }
                 }
                 IconButton({ focus.clearFocus(); sheet = "settings" }) {
-                    Icon(Icons.Rounded.Settings, "设置")
+                    Icon(Icons.Rounded.Settings, localized("设置"))
                 }
             }
         },
@@ -223,37 +257,42 @@ val fieldShape = RoundedCornerShape(14.dp)
                     if (progress != null) AutomationBar(progress, vm::stopAutomation)
                     else Row(Modifier.widthIn(max = 680.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         FilledTonalIconButton({ sheet = "advanced" }, Modifier.size(52.dp), enabled = vm.ready, shape = fieldShape) {
-                            Icon(Icons.Rounded.Tune, "高级参数")
+                            Icon(Icons.Rounded.Tune, localized("高级参数"))
                         }
                         Spacer(Modifier.width(8.dp))
                         FilledTonalIconButton({ focus.clearFocus(); sheet = "tools" }, Modifier.size(52.dp),
                             enabled = vm.ready && (!vm.working || vm.upscale.running), shape = fieldShape) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(Icons.Rounded.Construction, null, Modifier.size(19.dp))
-                                Text("工具", fontSize = 11.sp, lineHeight = 15.sp)
+                                Text(localized("工具"), fontSize = 11.sp, lineHeight = 15.sp)
                             }
                         }
                         Spacer(Modifier.width(10.dp))
                         Button(onClick = {
                             focus.clearFocus()
                             if (vm.upscale.running) vm.upscale.open()
-                            else if (vm.accounts.isEmpty()) sheet = "accounts" else vm.generate()
+                            else if (!vm.hasGenerationKey) sheet = if (vm.network.custom) "network" else "accounts" else vm.generate()
                         }, enabled = vm.upscale.running || vm.ready && !vm.working && !vm.checking && !vm.importing,
                             modifier = Modifier.weight(1f).height(52.dp), contentPadding = PaddingValues(horizontal = 6.dp), shape = RoundedCornerShape(18.dp)) {
                             if (vm.working || vm.checking || vm.importing) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
                             else Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(20.dp))
                             Spacer(Modifier.width(10.dp))
                             Text(when {
-                                vm.upscale.running -> "查看超分"
-                                vm.working -> "正在生成…"
-                                vm.checking -> "正在查询额度…"
-                                vm.importing -> "正在导入…"
-                                else -> "生成图片"
+                                vm.upscale.running -> localized("查看超分")
+                                vm.working -> localized("正在生成…")
+                                vm.checking -> localized("正在查询额度…")
+                                vm.importing -> localized("正在导入…")
+                                else -> localized("生成图片")
                             }, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                             if (!vm.working && !vm.checking && (q.cost ?: 0) > 0) {
                                 Spacer(Modifier.width(12.dp))
-                                Icon(Icons.Rounded.Diamond, "预计消耗", Modifier.size(15.dp))
+                                Icon(Icons.Rounded.Diamond, localized("预计消耗"), Modifier.size(15.dp))
                                 Text(" ${q.cost}", fontSize = 14.sp)
+                            }
+                        }
+                        if (!vm.working && !vm.checking && !vm.importing && vm.hasGenerationKey) {
+                            IconButton({ focus.clearFocus(); sheet = "quick" }, Modifier.width(38.dp)) {
+                                Icon(Icons.Rounded.ExpandMore, localized("快捷连发 1 至 6 张"))
                             }
                         }
                     }
@@ -268,13 +307,20 @@ val fieldShape = RoundedCornerShape(14.dp)
                 Gallery(vm) { focus.clearFocus(); inGallery = true }
                 Prompts(vm)
                 Section {
-                    Dimensions(o, vm::update)
+                    Dimensions(o, vm::updateControls)
+                    if (vm.protection.enabled && vm.protection.dimensions) Hint(localized("额度保护已开启，超限时会自动缩短另一边。"))
                     HorizontalDivider(color = colors.outlineVariant)
                     Seed(o, vm::update)
-                    Toggle("多样化  (Variety+)", o.variety) { vm.update(o.copy(variety = it)) }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        val last = vm.viewable.filter { it.enlargedBy == null }.maxByOrNull { it.date }?.options?.seed
+                        TextButton({ if (last != null) vm.update(o.copy(seed = last)) }, enabled = last != null) { Text(localized("上次种子")) }
+                        Spacer(Modifier.weight(1f))
+                        OutlinedButton({ sheet = "quick" }, enabled = !vm.working && !vm.checking && !vm.importing) { Text(localized("快捷连发")) }
+                    }
+                    Toggle(localized("多样化  (Variety+)"), o.variety) { vm.update(o.copy(variety = it)) }
                     OutlinedButton({ sheet = "advanced" }, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = fieldShape) {
                         Icon(Icons.Rounded.Tune, null, Modifier.size(19.dp))
-                        Text("  高级参数")
+                        Text(localized("  高级参数"))
                         Spacer(Modifier.weight(1f))
                         Hint("${o.steps} 步  ·  CFG ${o.scale / 10.0}")
                         Icon(Icons.Rounded.ChevronRight, null, Modifier.size(18.dp))
@@ -285,10 +331,12 @@ val fieldShape = RoundedCornerShape(14.dp)
     }
     val close = { sheet = "" }
     when (sheet) {
+        "network" -> NetworkSheet(vm, close)
+        "quick" -> QuickRunSheet(vm, close) { sheet = "accounts" }
         "settings" -> SettingsSheet(vm, close)
         "accounts" -> AccountSheet(vm, close)
         "quota" -> QuotaSheet(vm, close) { sheet = "accounts" }
-        "advanced" -> Advanced(o, vm::update, close)
+        "advanced" -> Advanced(o, vm::updateControls, close, vm.protection)
         "tools" -> ToolsSheet(vm, close, preview = {
             close()
             panel = PanelRequest(null)

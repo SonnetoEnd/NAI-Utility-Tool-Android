@@ -25,8 +25,13 @@ interface ImageApi {
     fun generate(token: String, settings: Options, cache: File, beforeSend: () -> Unit = {}, encode: (Reference) -> String): ByteArray
 }
 
-class NovelApi(private val endpoint: String = "https://image.novelai.net") : ImageApi {
-    private val client = OkHttpClient.Builder()
+class NovelApi(internal val endpoint: String = OFFICIAL, proxyPort: Int = 0, logger: okhttp3.Interceptor? = null) : ImageApi {
+    internal val client = OkHttpClient.Builder()
+        .apply {
+            if (proxyPort in 1..65535) proxy(java.net.Proxy(java.net.Proxy.Type.HTTP,
+                java.net.InetSocketAddress("127.0.0.1", proxyPort)))
+            if (logger != null) addInterceptor(logger)
+        }
         .connectTimeout(15, TimeUnit.SECONDS).readTimeout(150, TimeUnit.SECONDS)
         .writeTimeout(120, TimeUnit.SECONDS).retryOnConnectionFailure(false)
         .followRedirects(false).build()
@@ -59,12 +64,17 @@ class NovelApi(private val endpoint: String = "https://image.novelai.net") : Ima
         }
     }
 
-    override fun generate(token: String, settings: Options, cache: File, beforeSend: () -> Unit, encode: (Reference) -> String): ByteArray {
+    override fun generate(token: String, settings: Options, cache: File, beforeSend: () -> Unit, encode: (Reference) -> String): ByteArray =
+        render(token, settings, cache, settings.payload(), null, { beforeSend() }, encode)
+
+    internal fun render(token: String, settings: Options, cache: File, root: com.google.gson.JsonObject,
+                        preview: ((ByteArray) -> Unit)?, beforeSend: (String) -> Unit, encode: (Reference) -> String): ByteArray {
         val body = File.createTempFile("request-", ".json", cache)
         try {
-            val root = settings.payload()
             val params = root.remove("parameters").asJsonObject
-            JsonWriter(body.bufferedWriter()).use { out ->
+            val hash = java.security.MessageDigest.getInstance("SHA-256")
+            val stream = java.security.DigestOutputStream(body.outputStream(), hash)
+            JsonWriter(stream.bufferedWriter()).use { out ->
                 out.beginObject()
                 for ((key, value) in root.entrySet()) json.toJson(value, out.name(key))
                 out.name("parameters").beginObject()
@@ -74,19 +84,60 @@ class NovelApi(private val endpoint: String = "https://image.novelai.net") : Ima
                     for (ref in settings.activeRefs) out.value(encode(ref))
                     out.endArray()
                 }
+                // The transport preference must not change the duplicate-request signature.
+                out.flush()
+                stream.on(false)
+                if (preview != null) out.name("stream").value("sse")
                 out.endObject().endObject()
             }
-            val req = request("/ai/generate-image", token)
+            val req = request(if (preview != null) "/ai/generate-image-stream" else "/ai/generate-image", token)
+                .header("Accept", if (preview != null) "text/event-stream" else "application/zip")
                 .post(body.asRequestBody("application/json; charset=utf-8".toMediaType())).build()
-            beforeSend()
+            beforeSend(java.util.Base64.getEncoder().encodeToString(hash.digest()))
             return client.newCall(req).execute().use {
                 if (!it.isSuccessful) throw ApiFailure(it.code)
-                it.body!!.byteStream().buffered().readPicture()
+                val response = it.body!!
+                val input = response.source()
+                val binary = input.request(2) && (input.buffer[0] == 0x89.toByte() || input.buffer[0] == 0xff.toByte() ||
+                    input.buffer[0] == 'R'.code.toByte() || input.buffer[0] == 'P'.code.toByte())
+                if (preview != null && !binary) input.readFrames(preview)
+                else response.byteStream().buffered().readPicture()
             }
         } finally {
             body.delete()
         }
     }
+}
+
+internal fun okio.BufferedSource.readFrames(preview: (ByteArray) -> Unit): ByteArray {
+    var latest: ByteArray? = null
+    var events = 0
+    var lastUpdate = 0L
+    val maxLine = 45L * 1024 * 1024
+    while (!exhausted()) {
+        val end = indexOf(10.toByte(), 0, maxLine)
+        if (end < 0 && buffer.size >= maxLine) throw IOException("预览帧过大")
+        val line = if (end < 0) readUtf8() else readUtf8LineStrict(maxLine)
+        if (!line.startsWith("data:")) continue
+        val raw = line.substring(5).trim()
+        if (raw == "[DONE]") break
+        if (raw.isEmpty()) continue
+        if (++events > 512) throw IOException("预览帧过多")
+        val obj = runCatching { com.google.gson.JsonParser.parseString(raw).asJsonObject }.getOrNull() ?: continue
+        if (obj.has("error") || obj["type"]?.toString() == "\"error\"") throw IOException("流式请求中断")
+        val frame = obj.entrySet().find { it.key.equals("image", true) }?.value ?: continue
+        if (!frame.isJsonPrimitive || !frame.asJsonPrimitive.isString) continue
+        val bytes = try { java.util.Base64.getDecoder().decode(frame.asString.substringAfter("base64,")) }
+            catch (_: IllegalArgumentException) { continue }
+        if (bytes.size > 32 * 1024 * 1024 || !bytes.isPicture()) continue
+        val now = System.nanoTime()
+        if (latest == null || now - lastUpdate >= 120_000_000L) {
+            preview(bytes)
+            lastUpdate = now
+        }
+        latest = bytes
+    }
+    return latest ?: throw IOException("未返回有效图像")
 }
 
 private fun BufferedInputStream.readPicture(limit: Int = 32 * 1024 * 1024): ByteArray {
@@ -114,8 +165,9 @@ private fun InputStream.limitedBytes(limit: Int): ByteArray {
         result.write(block, 0, count)
     }
     val data = result.toByteArray()
-    if (data.size < 12 || !(data[0] == 0x89.toByte() && String(data, 1, 3) == "PNG" ||
-        String(data, 8, 4) == "WEBP" || data[0] == (-1).toByte() && data[1] == 0xd8.toByte()))
-        throw IOException("返回内容不是图片")
+    if (!data.isPicture()) throw IOException("返回内容不是图片")
     return data
 }
+
+private fun ByteArray.isPicture() = size >= 12 && (this[0] == 0x89.toByte() && String(this, 1, 3) == "PNG" ||
+    String(this, 8, 4) == "WEBP" || this[0] == (-1).toByte() && this[1] == 0xd8.toByte())

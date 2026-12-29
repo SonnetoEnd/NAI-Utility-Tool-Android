@@ -77,7 +77,7 @@ import kotlin.math.roundToInt
 }
 
 @Composable fun SizePresets(o: Options, update: (Options) -> Unit, close: () -> Unit) {
-    Sheet("尺寸预设", { close() }) {
+    Sheet(localized("尺寸预设"), { close() }) {
         sizes.forEach { (group, list) ->
             Text(group, fontWeight = FontWeight.SemiBold, color = colors.primary)
             list.forEach { (w, h) ->
@@ -99,9 +99,9 @@ import kotlin.math.roundToInt
 
 @Composable fun Dimensions(o: Options, update: (Options) -> Unit) {
     var dialog by rememberSaveable { mutableStateOf("") }
-    Heading(Icons.Rounded.AspectRatio, "图片尺寸") {
+    Heading(Icons.Rounded.AspectRatio, localized("图片尺寸")) {
         TextButton({ dialog = "预设" }, contentPadding = PaddingValues(horizontal = 6.dp)) {
-            Text("预设")
+            Text(localized("预设"))
             Icon(Icons.Rounded.ExpandMore, null, Modifier.size(18.dp))
         }
     }
@@ -113,7 +113,7 @@ import kotlin.math.roundToInt
                 IconButton({ change(n - 64) }, Modifier.size(if (compact) 31.dp else 40.dp), enabled = n > 64) { Icon(Icons.Rounded.Remove, label + "减少", Modifier.size(18.dp)) }
                 Column(Modifier.weight(1f).clickable { dialog = label }.padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally) {
-                    Hint(label)
+                    Hint(localized(label))
                     Text(n.toString(), fontWeight = FontWeight.SemiBold, fontSize = if (compact) 14.sp else 16.sp, maxLines = 1)
                 }
                 IconButton({ change(n + 64) }, Modifier.size(if (compact) 31.dp else 40.dp), enabled = n < 2048) { Icon(Icons.Rounded.Add, label + "增加", Modifier.size(18.dp)) }
@@ -121,11 +121,11 @@ import kotlin.math.roundToInt
         }
         Side("宽", o.width) { update(o.copy(width = it)) }
         IconButton({ update(o.copy(width = o.height, height = o.width)) }, Modifier.size(42.dp)) {
-            Icon(Icons.Rounded.SwapHoriz, "交换宽高", tint = colors.primary)
+            Icon(Icons.Rounded.SwapHoriz, localized("交换宽高"), tint = colors.primary)
         }
         Side("高", o.height) { update(o.copy(height = it)) }
     }
-    if (o.width * o.height > 1048576) Hint("当前像素超过 1,048,576，可能消耗额外点数。")
+    if (o.width * o.height > 1048576) Hint(localized("当前像素超过 1,048,576，可能消耗额外点数。"))
     if (dialog == "预设") {
         SizePresets(o, update) { dialog = "" }
     } else if (dialog != "") {
@@ -136,7 +136,7 @@ import kotlin.math.roundToInt
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true,
                 supportingText = { Text("64–2048，步长 64，将使用 $result px") }) },
             confirmButton = { TextButton({ update(if (dialog == "宽") o.copy(width = result) else o.copy(height = result)); dialog = "" },
-                enabled = text.isNotEmpty()) { Text("确定") } }, dismissButton = { TextButton({ dialog = "" }) { Text("取消") } })
+                enabled = text.isNotEmpty()) { Text(localized("确定")) } }, dismissButton = { TextButton({ dialog = "" }) { Text(localized("取消")) } })
     }
 }
 
@@ -147,34 +147,36 @@ import kotlin.math.roundToInt
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(o.seed, { if (it.all(Char::isDigit)) update(o.copy(seed = it)) }, Modifier.weight(1f),
-            label = { Text("种子 · 0 随机", maxLines = 1) }, placeholder = { Text("0") }, singleLine = true,
+            label = { Text(localized("种子 · 0 随机"), maxLines = 1) }, placeholder = { Text("0") }, singleLine = true,
             shape = fieldShape, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-        IconButton({ adjust(-1) }, Modifier.size(40.dp)) { Icon(Icons.Rounded.Remove, "种子减一") }
-        IconButton({ adjust(1) }, Modifier.size(40.dp)) { Icon(Icons.Rounded.Add, "种子加一") }
-        IconButton({ update(o.copy(seed = randomSeed())) }, Modifier.size(40.dp)) { Icon(Icons.Rounded.Shuffle, "抽取随机种子", tint = colors.primary) }
-        IconButton({ update(o.copy(seed = "0")) }, Modifier.size(40.dp)) { Icon(Icons.Rounded.RestartAlt, "重置种子") }
+        IconButton({ adjust(-1) }, Modifier.size(40.dp)) { Icon(Icons.Rounded.Remove, localized("种子减一")) }
+        IconButton({ adjust(1) }, Modifier.size(40.dp)) { Icon(Icons.Rounded.Add, localized("种子加一")) }
+        IconButton({ update(o.copy(seed = randomSeed())) }, Modifier.size(40.dp)) { Icon(Icons.Rounded.Shuffle, localized("抽取随机种子"), tint = colors.primary) }
+        IconButton({ update(o.copy(seed = "0")) }, Modifier.size(40.dp)) { Icon(Icons.Rounded.RestartAlt, localized("重置种子")) }
     }
 }
 
-@Composable fun Advanced(o: Options, update: (Options) -> Unit, close: () -> Unit) {
-    Sheet("高级参数", close) {
-        Slide("步数", o.steps, 1..50) { update(o.copy(steps = it)) }
-        if (o.steps > 28) Hint("超过 28 步可能额外扣点。")
-        Choice("采样器", o.sampler, o.samplers) { update(o.copy(sampler = it)) }
-        Choice("调度器", o.schedule, schedules) { update(o.copy(schedule = it)) }
-        Slide("CFG 缩放", o.scale, 0..100, 10) { update(o.copy(scale = it)) }
-        Slide("CFG 再缩放 · 0 关闭", o.rescale, 0..100, 100, 2) { update(o.copy(rescale = it)) }
-        Toggle("添加质量词", o.quality) { update(o.copy(quality = it)) }
-        Choice("添加负面质量词", negativeModes[o.uc], negativeModes) { update(o.copy(uc = negativeModes.indexOf(it))) }
+@Composable fun Advanced(o: Options, update: (Options) -> Unit, close: () -> Unit, protection: Protection = Protection()) {
+    Sheet(localized("高级参数"), close) {
+        val maxSteps = if (protection.enabled && protection.steps) 28 else 50
+        Slide(localized("步数"), o.steps, 1..maxSteps) { update(o.copy(steps = it)) }
+        if (maxSteps == 28) Hint(localized("额度保护已将可选步数限制在 28 步以内。"))
+        if (o.steps > 28) Hint(localized("超过 28 步可能额外扣点。"))
+        Choice(localized("采样器"), o.sampler, o.samplers) { update(o.copy(sampler = it)) }
+        Choice(localized("调度器"), o.schedule, schedules) { update(o.copy(schedule = it)) }
+        Slide(localized("CFG 缩放"), o.scale, 0..100, 10) { update(o.copy(scale = it)) }
+        Slide(localized("CFG 再缩放 · 0 关闭"), o.rescale, 0..100, 100, 2) { update(o.copy(rescale = it)) }
+        Toggle(localized("添加质量词"), o.quality) { update(o.copy(quality = it)) }
+        Choice(localized("添加负面质量词"), negativeModes[o.uc], negativeModes) { update(o.copy(uc = negativeModes.indexOf(it))) }
         if (o.v5) {
-            Toggle("允许透明背景", o.transparent) { update(o.copy(transparent = it)) }
-            Toggle("直线 Alpha 遮罩", o.straight) { update(o.copy(straight = it)) }
+            Toggle(localized("允许透明背景"), o.transparent) { update(o.copy(transparent = it)) }
+            Toggle(localized("直线 Alpha 遮罩"), o.straight) { update(o.copy(straight = it)) }
         }
         if (o.v3) Toggle("SMEA", o.sm) { update(o.copy(sm = it)) }
-        Toggle("多样化  (Variety+)", o.variety) { update(o.copy(variety = it)) }
+        Toggle(localized("多样化  (Variety+)"), o.variety) { update(o.copy(variety = it)) }
         HorizontalDivider()
         Dimensions(o, update)
         Seed(o, update)
-        Button(close, Modifier.fillMaxWidth()) { Text("完成") }
+        Button(close, Modifier.fillMaxWidth()) { Text(localized("完成")) }
     }
 }

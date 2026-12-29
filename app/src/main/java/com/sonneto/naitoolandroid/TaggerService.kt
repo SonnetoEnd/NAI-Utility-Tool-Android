@@ -63,6 +63,7 @@ private class Cpu(model: ParcelFileDescriptor) : Classifier(false) {
 class TaggerService : Service() {
     private val lock = Any()
     @Volatile private var current: Classifier? = null
+    @Volatile private var external: OnnxWorker? = null
     @Volatile private var running: InferencePlan? = null
     private val active get() = running != null
     @Volatile private var discard = false
@@ -71,6 +72,9 @@ class TaggerService : Service() {
     private val budget by lazy { memory().let { MemoryBudget(it.totalMem,it.threshold) } }
     private val monitor = Executors.newSingleThreadScheduledExecutor()
     private fun clear() {
+        val custom = external
+        external = null
+        custom?.close()
         val old = current
         current = null
         old?.close()
@@ -112,7 +116,7 @@ class TaggerService : Service() {
         super.onCreate()
         monitor.scheduleWithFixedDelay({ guard() },25,25,TimeUnit.MILLISECONDS)
         monitor.scheduleWithFixedDelay({
-            if (!active && current!=null && memory().let { it.lowMemory || it.availMem < budget.reserve+512*MIB })
+            if (!active && (current != null || external != null) && memory().let { it.lowMemory || it.availMem < budget.reserve+512*MIB })
                 pressure()
         },3,3,TimeUnit.SECONDS)
     }
@@ -122,11 +126,56 @@ class TaggerService : Service() {
         super.onTrimMemory(level)
         if (level >= 10 && level != 20) pressure()
     }
+    private fun <T> runExternal(model: ParcelFileDescriptor, signature: String, retain: Boolean,
+                                bitmapBytes: Long, infer: (OnnxWorker) -> T): T = model.use { fd ->
+        synchronized(lock) {
+            if (current != null || external?.signature != signature || discard) clear()
+            discard = false
+            val length = fd.statSize
+            require(length in 1..MAX_ONNX_BYTES) { "模型文件大小无效" }
+            val sample = InferenceMemory.sample(manager)
+            val load = if (external == null) length + length / 4 else 0L
+            val extra = (if (sample.pressure?.high == true) 512 else 256) * MIB
+            val plan = InferencePlan(budget.reserve, budget.reserve + load + bitmapBytes + extra, false)
+            if (!plan.accepts(sample)) {
+                clear()
+                throw IllegalArgumentException("可用内存不足，当前模型需要约 ${plan.requiredMiB} MiB 可用内存")
+            }
+            running = plan
+            var success = false
+            try {
+                val worker = external ?: OnnxWorker(fd, signature).also { external = it }
+                infer(worker).also { success = true }
+            } catch (e: IllegalArgumentException) {
+                throw e
+            } catch (_: OutOfMemoryError) {
+                throw IllegalArgumentException("ONNX 推理内存不足，请更换较小的模型")
+            } catch (_: Throwable) {
+                throw IllegalArgumentException("ONNX 推理失败，请检查输入输出格式、模型兼容性和图片")
+            } finally {
+                try { if (!success || !retain || discard) clear() } finally { running = null }
+            }
+        }
+    }
+
     private val binder = object : ITagger.Stub() {
         override fun releaseModel() = synchronized(lock) { clear() }
+        override fun classifyExternal(model: ParcelFileDescriptor, signature: String, image: String,
+                                      count: Int, retain: Boolean): FloatArray =
+            runExternal(model, signature, retain, 0L) { worker ->
+                require(count in 1..MAX_TAG_COUNT)
+                worker.classify(File(image), count)
+            }
+
+        override fun upscaleExternal(model: ParcelFileDescriptor, signature: String, image: String, output: String,
+                                     width: Int, height: Int, retain: Boolean, progress: IOnnxProgress): Int =
+            runExternal(model, signature, retain, width.toLong() * height * 8) { worker ->
+                worker.upscale(File(image), File(output), SrSize(width, height)) { progress.report(it) }
+            }
+
         override fun classify(model: ParcelFileDescriptor, image: String, gpu: Boolean, retain: Boolean): FloatArray =
             model.use { fd -> synchronized(lock) {
-                if (current?.gpu != gpu || discard) clear()
+                if (external != null || current?.gpu != gpu || discard) clear()
                 discard = false
                 val warm = current != null
                 val (sample, plan) = InferenceMemory.preflight(manager,budget,gpu,warm)
